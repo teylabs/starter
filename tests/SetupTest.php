@@ -24,6 +24,7 @@ function setupSignIn(int $id): void
 // is absent, and a viewer, who can't change settings, can't read it. A fresh local install shows nothing failing.
 test('session setup', function () {
     require dirname(__DIR__).'/database/fixture.php';
+    migrateAppModules();
     config(['app.env' => 'local']);
     setupSignIn(1);
     $response = $this->get('/@alpha/settings/setup', setupInertia())->assertOk()->assertJsonPath('component', 'Workspace/Settings/Setup/Page');

@@ -80,6 +80,7 @@ test('every destructive action goes through the confirm dialog', function () {
 });
 test('an owner after the sync can write settings and a viewer cannot', function () {
     require dirname(__DIR__).'/database/fixture.php';
+    migrateAppModules();
     expect(app(Kernel::class)->call('kit:permissions:sync', ['--no-interaction' => true]))->toBe(0);
     settingsFormsSignIn(1);
     $this->get('/@alpha/settings/general', settingsFormsInertia())->assertOk()->assertJsonPath('props.save.disabled', false)->assertJsonPath('props.save.reason', null)->assertJsonPath('props.save.method', 'put');
@@ -89,6 +90,7 @@ test('an owner after the sync can write settings and a viewer cannot', function 
 });
 test('every registered settings section is an inertia page whose component exists', function () {
     require dirname(__DIR__).'/database/fixture.php';
+    migrateAppModules();
     foreach (glob(base_path('vendor/laravel/passport/database/migrations/*.php')) as $migration) {
         (require $migration)->up();
     }

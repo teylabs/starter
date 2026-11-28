@@ -209,3 +209,16 @@ function assertAccessible(object $page, string $what, ?Closure $warn = null): vo
     }
     expect(axeFailures($violations, $what, AXE_EXCEPTIONS, new DateTimeImmutable('today')))->toBe([], "{$what} is not accessible");
 }
+
+/**
+ * After database/fixture.php (the kit's tables only): the app modules' own tables, from their migrations in timestamp order, as `migrate` runs them.
+ * App code never checks Schema::hasTable; a test that renders app pages reading module tables calls this instead.
+ */
+function migrateAppModules(): void
+{
+    $migrations = glob(dirname(__DIR__).'/app/Modules/*/Database/Migrations/*.php') ?: [];
+    usort($migrations, fn (string $a, string $b): int => strcmp(basename($a), basename($b)));
+    foreach ($migrations as $migration) {
+        (require $migration)->up();
+    }
+}
