@@ -72,7 +72,7 @@ Row-level security is on whenever `DB_CONNECTION=pgsql` (`KIT_RLS=false` turns i
 
 | Role | Variables | Used for |
 |---|---|---|
-| The owner | `DB_USERNAME`, `DB_PASSWORD` (the `pgsql_admin` connection) | Migrations, seeders and operator commands (`--database=pgsql_admin`). Owns every table |
+| The owner | `DB_USERNAME`, `DB_PASSWORD` (the `pgsql_admin` connection) | Migrations, seeders and operator commands (`--database=pgsql_admin`; a plain `migrate`, `migrate:*`, `db:seed` or `db:wipe` uses it by default). Owns every table |
 | The runtime role | `DB_RUNTIME_USERNAME`, `DB_RUNTIME_PASSWORD` (the `pgsql` connection) | Every request and queued job. Owns nothing, can't bypass RLS |
 
 Without `DB_RUNTIME_*` both connections log in as the owner, which works but enforces nothing; `kit:preflight` and `/up` refuse it in production. On first deploy, after the first migrate, create the runtime role once and set its variables:
