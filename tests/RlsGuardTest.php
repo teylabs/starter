@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Tey\Kit\Features\Workspaces\Rls;
 
@@ -8,6 +9,9 @@ test('row-level security is on and every workspace table is protected or listed 
     if (config('database.default') !== 'pgsql') {
         $this->markTestSkipped('Row-level security is PostgreSQL only.');
     }
+
+    // The fixture holds only the kit's tables; migrate so Concierge's and the app's own workspace tables are checked too, as the deploy preflight does.
+    Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]);
 
     expect(Rls::enabled())->toBeTrue();
     expect(Rls::unprotected())->toBe([]);
