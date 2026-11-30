@@ -3,7 +3,7 @@
 use Dotenv\Dotenv;
 
 // Builds a throwaway production environment from .env.production.example: every stand-in replaced with a value that is well-formed and worth nothing (a real APP_KEY, real RSA
-// keys, a RESEND_KEY that is only a string), so `php artisan kit:preflight --env-file=` can rehearse the deploy with the production-only checks ON, in CI and locally.
+// keys, a RESEND_API_KEY that is only a string), so `php artisan kit:preflight --env-file=` can rehearse the deploy with the production-only checks ON, in CI and locally.
 //
 //   php bin/rehearsal-env.php [--escaped|--base64] [KEY=VALUE ...] > rehearsal.env
 //
@@ -37,7 +37,7 @@ $values = [
     'APP_NAME' => 'Rehearsal Product',
     'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
     'APP_URL' => 'https://rehearsal.example.test',
-    'RESEND_KEY' => 're_'.bin2hex(random_bytes(12)),
+    'RESEND_API_KEY' => 're_'.bin2hex(random_bytes(12)),
     'DB_HOST' => '127.0.0.1',
     'DB_DATABASE' => 'rehearsal',
     'DB_USERNAME' => 'rehearsal',

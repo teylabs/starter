@@ -19,11 +19,11 @@ That is all. Roles and permissions follow the migration by themselves, so there 
 
 The first deploy is where hand-set configuration meets the platform: a cache store with no table, a mailer whose package is not installed, a key pasted with the two characters backslash and n instead of newlines. Rehearse it locally against the values you will set:
 
-1. Copy `.env.production.example` to a local file that is not committed (`.env.*` is ignored), and fill in every value as you would in the platform's dashboard. The file mirrors what Laravel Cloud injects: PostgreSQL, `CACHE_STORE`, `SESSION_DRIVER` and `QUEUE_CONNECTION` as `database` or `sync`, `MAIL_MAILER=resend` with `RESEND_KEY`, and the brand an app must fill.
+1. Copy `.env.production.example` to a local file that is not committed (`.env.*` is ignored), and fill in every value as you would in the platform's dashboard. The file mirrors what Laravel Cloud injects: PostgreSQL, `CACHE_STORE`, `SESSION_DRIVER` and `QUEUE_CONNECTION` as `database` or `sync`, `MAIL_MAILER=resend` with `RESEND_API_KEY`, and the brand an app must fill.
 2. Run `php artisan kit:preflight --env-file=path/to/that/file`. It runs the full production preflight in a child process that reads that file as its whole environment (your `.env` is not read, and neither is anything your shell has exported: it warns by name when your shell sets a variable the file also sets), and prints no value from it: it only says what is wrong, and which form the Passport keys arrived in. Migrate the database it points at first, or the table checks will say so.
 3. Fix what it names, run it again, then deploy.
 
-`php bin/rehearsal-env.php > rehearsal.env` builds a throwaway version of that file (a real `APP_KEY`, real RSA keys, a stand-in `RESEND_KEY`), which is what CI's **Production rehearsal** job uses.
+`php bin/rehearsal-env.php > rehearsal.env` builds a throwaway version of that file (a real `APP_KEY`, real RSA keys, a stand-in `RESEND_API_KEY`), which is what CI's **Production rehearsal** job uses.
 
 ## Provisioning checklist
 
@@ -33,7 +33,7 @@ Everything the platform does not inject is set by hand. Each line says how to ch
 |---|---|---|
 | `APP_KEY` | `base64:` and 32 random bytes (`php artisan key:generate --show`) | preflight `install.secrets` |
 | `PASSPORT_PRIVATE_KEY`, `PASSPORT_PUBLIC_KEY` | An RSA PEM pair (`php artisan passport:keys --force`, then copy the files' contents). Real newlines are best. If the dashboard cannot hold them, the kit also accepts the form with `\n` for each newline, or the whole PEM base64-encoded, and turns either into the PEM at boot. | preflight `install.secrets`, and the line `Passport keys: ... as pem / escaped-newlines / base64` (never the key) |
-| `MAIL_MAILER=resend`, `RESEND_KEY` | The Resend API key. The starter requires `resend/resend-php`; any other mailer needs its own package, and preflight names it when it is missing. | preflight `install.mail`, `install.secrets` |
+| `MAIL_MAILER=resend`, `RESEND_API_KEY` | The Resend API key, the name Laravel Cloud's Resend integration injects (`RESEND_KEY` still works as a fallback). The starter requires `resend/resend-php`; any other mailer needs its own package, and preflight names it when it is missing. | preflight `install.mail`, `install.secrets` |
 | `MEDIA_DISK` set to the bucket's disk name | The one private bucket. On Laravel Cloud, leave it unset: the media disk scopes over the attached default bucket (Cloud configures that disk; it doesn't fill the `s3` disk). Elsewhere `s3` with the `AWS_*` bucket variables. R2 disks checksum requests only when required, as R2 needs | preflight `install.filesystems` |
 | `config/brand.php` (committed) and `APP_NAME` | Your own name, logomark, accent and the four mail addresses (updates@, support@, hello@, privacy@), set in `config/brand.php`, not in the platform's env (`KIT_BRAND_*` is deprecated, removed in tey/kit 0.17) | `/up` answers 200 (it refuses the template's stand-ins in production) |
 | `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | `database` for the first two (the tables are migrations); `sync`, or `database` with a worker | preflight `install.tables`, `install.drivers`. With Passport installed, `install.sessions` blocks the deploy on `cookie` or an unset `SESSION_DRIVER`: set `SESSION_DRIVER=database` explicitly, since OAuth consent outgrows a 4KB cookie |

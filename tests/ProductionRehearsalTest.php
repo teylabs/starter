@@ -167,7 +167,7 @@ test('the environment example mirrors the platform and the starter requires rese
         expect($example[$key])->toBe($value, $key);
     }
     expect(['sync', 'database'])->toContain($example['QUEUE_CONNECTION']);
-    expect($example)->toHaveKey('RESEND_KEY');
+    expect($example)->toHaveKey('RESEND_API_KEY');
 
     // The key placeholders are real-format PEM blocks with real newlines.
     expect($example['PASSPORT_PRIVATE_KEY'])->toMatch('/-----BEGIN PRIVATE KEY-----\n.+\n-----END PRIVATE KEY-----/s');
