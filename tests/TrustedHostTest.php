@@ -21,6 +21,10 @@ test('only the app url host is trusted', function () {
             $this->get('http://app.example.test/login', $forwarded + ['X-Forwarded-Host' => $host])->assertBadRequest();
             $this->get('http://'.$host.'/login')->assertBadRequest();
         }
+        // Cloud's probes call /up with the pod IP as Host; only /up skips the check.
+        expect($this->get('http://10.0.0.7/up')->status())->not->toBe(400);
+        $this->get('http://10.0.0.7/login')->assertBadRequest();
+        $this->get('http://10.0.0.7/upload')->assertBadRequest();
     } finally {
         app()->instance('env', 'testing');
     }
