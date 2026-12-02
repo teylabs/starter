@@ -28,7 +28,11 @@ if (config('database.default') === 'pgsql') {
     }
     if ($runtime !== (string) config('database.connections.pgsql_admin.username') && ! defined('STARTER_TEST_RUNTIME_ROLE_'.md5($database))) {
         define('STARTER_TEST_RUNTIME_ROLE_'.md5($database), true);
-        if ($app->make(Kernel::class)->call('kit:rls:role', ['role' => $runtime, '--database' => 'pgsql_admin']) !== 0) {
+        // Roles are cluster-wide, so parallel workers' `alter role` can collide ("tuple concurrently updated"): retry a few times.
+        for ($attempt = 1; ($code = $app->make(Kernel::class)->call('kit:rls:role', ['role' => $runtime, '--database' => 'pgsql_admin'])) !== 0 && $attempt < 5; $attempt++) {
+            usleep(random_int(50_000, 250_000));
+        }
+        if ($code !== 0) {
             fwrite(STDERR, 'kit:rls:role could not set up the runtime role '.$runtime.': '.$app->make(Kernel::class)->output());
             exit(2);
         }
