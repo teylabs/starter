@@ -21,6 +21,10 @@ test('the runtime role sees only the current workspace\'s rows and cannot write 
     if (config('database.default') !== 'pgsql') {
         $this->markTestSkipped('Row-level security is PostgreSQL only.');
     }
+    // The probe runs as the migrator, which owns the tables: with a separate runtime role (CI's) the default connection is that role instead.
+    if (config('database.connections.pgsql_admin') !== null && config('database.connections.pgsql.username') !== config('database.connections.pgsql_admin.username')) {
+        DB::setDefaultConnection('pgsql_admin');
+    }
     $owner = DB::connection();
     if (! $owner->selectOne('select rolsuper or rolcreaterole as can from pg_roles where rolname = current_user')->can) {
         $this->markTestSkipped('The test database user cannot create roles (CI\'s can).');

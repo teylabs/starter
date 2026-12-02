@@ -75,6 +75,10 @@ jobs:
       DB_DATABASE: starter
       DB_USERNAME: starter
       DB_PASSWORD: starter
+      # Pest runs as production does: the app connects as a runtime role that doesn't own the tables and can't bypass RLS (kit:rls:role, granted
+      # on each worker's database by tests/application.php), while `starter`, the service's superuser, only migrates. As `starter`, no policy ran.
+      DB_RUNTIME_USERNAME: starter_runtime
+      DB_RUNTIME_PASSWORD: runtime-ci
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2

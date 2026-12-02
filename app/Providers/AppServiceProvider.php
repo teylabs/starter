@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Console\Commands\FirstOwnerCommand;
 use App\Support\KitMigrationRepository;
 use Composer\InstalledVersions;
+use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,9 @@ use Tey\Kit\Features\SessionUi\ViewModels\LoginViewModel;
 /** Register supported package resources; booting never executes migrations or seeds. */
 final class AppServiceProvider extends ServiceProvider
 {
+    /** The owner command now running on pgsql_admin, if any. */
+    private ?string $ownerFor = null;
+
     public function register(): void
     {
         $this->app->extend('migration.repository', function ($repository, $app) {
@@ -46,6 +50,15 @@ final class AppServiceProvider extends ServiceProvider
             if ($owned && config('database.default') === 'pgsql' && config('database.connections.pgsql_admin') !== null && ! $event->input->hasParameterOption('--database')) {
                 config(['database.default' => 'pgsql_admin']);
                 DB::setDefaultConnection('pgsql_admin');
+                $this->ownerFor = $event->command;
+            }
+        });
+        // And back to the runtime role when it ends: a process that goes on after the command (a test, a called command) serves as before.
+        Event::listen(function (CommandFinished $event): void {
+            if ($this->ownerFor !== null && $event->command === $this->ownerFor) {
+                $this->ownerFor = null;
+                config(['database.default' => 'pgsql']);
+                DB::setDefaultConnection('pgsql');
             }
         });
         DB::prohibitDestructiveCommands(! $this->app->runningUnitTests() && ! config('database.allow_destructive'));

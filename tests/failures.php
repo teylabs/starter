@@ -7,8 +7,10 @@ if (! function_exists('failInserts')) {
     function failInserts(string $name, string $table, string $message, ?string $when = null): void
     {
         if (DB::getDriverName() === 'pgsql') {
-            DB::unprepared("CREATE FUNCTION {$name}() RETURNS trigger AS \$\$ BEGIN RAISE EXCEPTION '{$message}'; END \$\$ LANGUAGE plpgsql");
-            DB::unprepared("CREATE TRIGGER {$name} BEFORE INSERT ON {$table} FOR EACH ROW".($when === null ? '' : " WHEN ({$when})")." EXECUTE FUNCTION {$name}()");
+            // Triggers are DDL: the table owner's (the migrator), not a separate runtime role's.
+            $owner = DB::connection(config('database.connections.pgsql_admin') !== null ? 'pgsql_admin' : null);
+            $owner->unprepared("CREATE FUNCTION {$name}() RETURNS trigger AS \$\$ BEGIN RAISE EXCEPTION '{$message}'; END \$\$ LANGUAGE plpgsql");
+            $owner->unprepared("CREATE TRIGGER {$name} BEFORE INSERT ON {$table} FOR EACH ROW".($when === null ? '' : " WHEN ({$when})")." EXECUTE FUNCTION {$name}()");
 
             return;
         }
@@ -18,7 +20,7 @@ if (! function_exists('failInserts')) {
     function allowInserts(string $name, string $table): void
     {
         if (DB::getDriverName() === 'pgsql') {
-            DB::unprepared("DROP TRIGGER {$name} ON {$table}; DROP FUNCTION {$name}()");
+            DB::connection(config('database.connections.pgsql_admin') !== null ? 'pgsql_admin' : null)->unprepared("DROP TRIGGER {$name} ON {$table}; DROP FUNCTION {$name}()");
 
             return;
         }

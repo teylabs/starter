@@ -13,6 +13,12 @@ use Tey\Kit\Features\Core\Principal;
 use Tey\Kit\Features\Workspaces\Models\Workspace;
 use Tey\Kit\Features\Workspaces\Operations\AcceptWorkspaceInvitation;
 
+// The schema is the migrator's (pgsql_admin), as `migrate` builds it, and the rows below are written as the app's runtime role. With one login
+// (local default) the switch changes nothing; with a separate runtime role (CI) that role may not create or alter tables.
+$serving = DB::getDefaultConnection();
+if ($serving === 'pgsql' && config('database.connections.pgsql_admin') !== null) {
+    DB::setDefaultConnection('pgsql_admin');
+}
 Schema::create('workspaces', function (Blueprint $t): void {
     $t->id();
     $t->string('name');
@@ -138,6 +144,7 @@ foreach ([
 foreach (['create_concierge_tables.php', 'create_concierge_user_accounts_table.php', 'create_concierge_tenant_invitations_table.php', 'update_concierge_invitations_with_acceptor.php', 'update_concierge_invitations_with_message.php', 'update_concierge_invitations_with_scope.php', 'update_concierge_tables_to_plain_names.php', 'update_concierge_tenant_invitations_to_owner_invitations.php'] as $migration) {
     (require base_path('vendor/tey/concierge/database/migrations/'.$migration))->up();
 }
+DB::setDefaultConnection($serving);
 app(Kernel::class)->call('concierge:sync-roles', ['--no-interaction' => true]);
 app(Kernel::class)->call('kit:permissions:sync', ['--no-interaction' => true]);
 foreach ([1 => 'Alpha', 2 => 'Beta', 3 => 'Viewer', 99 => 'Platform operator'] as $id => $name) {
