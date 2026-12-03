@@ -75,13 +75,13 @@ Row-level security is on whenever `DB_CONNECTION=pgsql` (`KIT_RLS=false` turns i
 | The owner | `DB_USERNAME`, `DB_PASSWORD` (the `pgsql_admin` connection) | Migrations, seeders and operator commands (`--database=pgsql_admin`; a plain `migrate`, `migrate:*`, `db:seed` or `db:wipe` uses it by default). Owns every table |
 | The runtime role | `DB_RUNTIME_USERNAME`, `DB_RUNTIME_PASSWORD` (the `pgsql` connection) | Every request and queued job. Owns nothing, can't bypass RLS |
 
-Without `DB_RUNTIME_*` both connections log in as the owner, which works but enforces nothing; `kit:preflight` and `/up` refuse it in production. On first deploy, after the first migrate, create the runtime role once and set its variables:
+Without `DB_RUNTIME_*` both connections log in as the owner, which works but enforces nothing; `kit:preflight` and `/up` refuse it in production. On first deploy, after the first migrate, create the runtime role and set its variables:
 
 ```sh
 DB_RUNTIME_PASSWORD=<a new random password> php artisan kit:rls:role app_runtime --database=pgsql_admin
 ```
 
-Then set `DB_RUNTIME_USERNAME=app_runtime` and `DB_RUNTIME_PASSWORD` on the environment and redeploy. It also grants the role every future table through default privileges. On Laravel Cloud the owner is the database user Cloud injects. The **Production rehearsal** CI job does the same with throwaway values on every pull request.
+Then set `DB_RUNTIME_USERNAME=app_runtime` and `DB_RUNTIME_PASSWORD` on the environment and redeploy. After that, the kit re-applies the runtime role's grants after every `migrate`, so a table created by any migrating login is granted too; `kit:preflight` lists any table the role still can't reach. Default privileges alone only cover tables the same login creates. On Laravel Cloud the owner is the database user Cloud injects. The **Production rehearsal** CI job does the same with throwaway values on every pull request.
 
 ## Queues
 

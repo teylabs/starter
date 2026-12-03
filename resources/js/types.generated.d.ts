@@ -431,6 +431,8 @@ readonly approve: Tey.Kit.Features.Core.Data.Action | null,
 readonly intent_key: string,
 readonly server_url: string,
 readonly assistants: Tey.Kit.Features.Mcp.Data.AssistantClient[],
+readonly allowed: boolean,
+readonly cards: boolean,
 };
 }
 }
@@ -891,6 +893,10 @@ readonly submit: Record<string, string>,
 readonly throttleMessage: string | null,
 readonly login: string | null,
 readonly status: string | null,
+readonly legal: {
+label: string,
+url: string,
+}[],
 };
 export type ResetPasswordViewModel = {
 readonly title: string,
@@ -921,10 +927,13 @@ key: string,
 label: string,
 description: string,
 icon: string,
+keywords: string[],
 badge: string | null,
 url: string,
 }[],
 }[],
+readonly home: boolean,
+readonly shortcuts: string[],
 };
 export type SecurityViewModel = {
 readonly title: string,
