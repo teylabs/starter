@@ -2,7 +2,7 @@
 
 ## Gates
 
-CI (`.github/workflows/ci.yml`) runs on pull requests (opened, synchronize, reopened and ready for review) and on pushes to `main`. A draft pull request runs the lint and static jobs only; the test jobs wait until it is ready. A newer push cancels an older run of the same pull request, never a run on `main`. Every job has a timeout, and nothing runs with `--bail`.
+CI (`.github/workflows/ci.yml`) runs on pushes to `main`, which is how changes ship (no pull request), and on any pull request still opened. A draft pull request runs the lint and static jobs only; the test jobs wait until it is ready. A newer push cancels an older run of the same pull request, never a run on `main`. Every job has a timeout, and nothing runs with `--bail`.
 
 Pint:
 
@@ -54,7 +54,7 @@ The whole suite locally, when you mean to: `composer test:local` (`bin/test-loca
 
 Accessibility: `assertAccessible($page, 'what it shows')` (`tests/Pest.php`) is called by every browser test file (standards' `browser.accessible` rule flags a file that calls `visit()` without it). Most files call it on each page they settle on; `tests/Browser/SignIn.php` scans only the sign-in page, and `tests/Browser/Accessible.php` the dashboard, `/settings/people` and an unknown invitation link. axe's WCAG 2.2 AA rules fail the test; its best-practice rules (`landmark-one-main`, `region`, `heading-order` and the rest) only warn, printing `AXE WARNING <rule> (<impact>) <selector> @ <url>` to STDERR. A parallel run (`composer test:browser`, `composer test:local`, or any `--parallel`) swallows its workers' STDERR, so the warnings never show there, in CI either. To see them, run the accessibility test on its own without `--parallel`, for example `PEST_BROWSER=1 vendor/bin/pest --no-tia --configuration=tests/Browser/phpunit.xml tests/Browser/SignIn.php`. The scan waits for the Inertia root (`#app`) to render before it runs: a full load fires `load` before the page component has loaded (slowest on the Vite dev server), and a scan of the empty root reports `landmark-one-main` and `page-has-heading-one` on pages that have both.
 
-These are CI's gates: run them by hand only to reproduce a red. Before a push, run the tests your change touches (`composer test`, or one file) and let PR CI run the rest. `composer types:generate` regenerates the TypeScript types; it is not a CI gate.
+These are the full suite: run them before every push to `main` (AGENTS.md › Gates); CI runs them again on `main` afterwards. While iterating, `composer test` (impacted tests) or one file is enough. `composer types:generate` regenerates the TypeScript types; it is not a CI gate.
 
 ## Focused checks
 

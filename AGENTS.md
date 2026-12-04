@@ -13,9 +13,9 @@ Guidance for contributors and coding agents working in this repository.
 
 ## Gates
 
-Ship fast; CI is the gate. Before a push, run only what your change touches: `composer test` (TIA, impacted tests) or the one file you changed, plus `vendor/bin/pint --test` and `php artisan standards:check --changed`. Never hold a push for a full local run, a rerun or local browser specs. Push, and let PR CI run the full gate; fix reds there. Something stuck locally for more than about 15 minutes gets pushed as it is, with the blocker named in the PR.
+Ship the way Amp's Ship does: commit, fetch and rebase onto `origin/main`, run the full suite in your environment (the commands below), then push straight to `main` with no pull request. If `main` moved, rebase and push again. `main` deploys, and CI runs on `main` afterwards; a red run is fixed forward or reverted at once. Stop and ask before resolving a conflict that changes behaviour. While iterating, `composer test` (TIA, impacted tests) or the one file you changed is enough; the full suite is for the push. A change to sign-in, billing or payments, migrations, or RLS and other data-access rules gets a Copilot review requested by hand before the push.
 
-What CI runs (and what you can run by hand to reproduce a red):
+The full suite, which CI also runs on `main`:
 
 ```sh
 composer install --no-interaction
@@ -32,9 +32,9 @@ The PHP suites run on PostgreSQL. The connection comes from `.env.testing` (Herd
 ## Conventions
 
 - Styling is Tailwind utilities only, with tokens in `@theme`. No hand-written CSS rules, `<style>` blocks or appearance `style=` bindings; a genuine exception goes in the guard's allow-list with a reason.
-- Commit as Jasper Tey <jasper@teylabs.com>. Commits and PRs carry no attribution lines or trailers.
-- Work on a branch and open a draft pull request. Never push to `main`, merge, tag or release.
-- Every PR names its issue with `Closes #N`.
+- Commit as Jasper Tey <jasper@teylabs.com>. Commits carry no attribution lines or trailers.
+- Push to `main` as above; no pull request. Never tag or release.
+- A commit that finishes an issue names it with `Closes #N`.
 - Never commit private project names, internal tooling references or local paths. `bin/privacy-check.sh` runs in CI.
 - No hand-written CSS rules: styling is Tailwind utilities on the markup. The one documented exception is `resources/css/kit.css`, the kit's own base stylesheet (the pointer cursor on clickable things and not-allowed on disabled ones, with a `kit-cursor-native` opt-out on `<html>`); an app does not add rules beside it.
 
