@@ -27,7 +27,7 @@
         "spatie/laravel-query-builder": "^7.3",
         "spatie/laravel-settings": "^3.9",
         "tey/concierge": "^0.12.1",
-        "tey/kit": "^0.105.3",
+        "tey/kit": "^0.105.4",
         "tey/mod": "^0.11",
         "tey/standards": "^0.29.1"
     },
