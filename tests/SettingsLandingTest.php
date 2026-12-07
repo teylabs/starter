@@ -27,10 +27,10 @@ function settingsLandingSignIn(int $id): void
 test('the landing page lists the registered sections in order', function () {
     require dirname(__DIR__).'/database/fixture.php';
     settingsLandingSignIn(1);
-    $general = ['key' => 'general', 'label' => 'General', 'description' => 'The workspace display name and timezone.', 'icon' => 'sliders-horizontal', 'badge' => null, 'url' => '/settings/general'];
-    $email = ['key' => 'email', 'label' => 'Email sending', 'description' => 'The sender name, from address and reply-to of mail from this workspace.', 'icon' => 'mail', 'badge' => null, 'url' => '/settings/email'];
-    $people = ['key' => 'people', 'label' => 'People', 'description' => 'Who belongs to this workspace, their roles, and who is invited.', 'icon' => 'users', 'badge' => null, 'url' => '/settings/people'];
-    $setup = ['key' => 'setup', 'label' => 'Setup', 'description' => 'What is set up, what is missing, and how to fix each: mail, media, security and the queue.', 'icon' => 'gauge', 'badge' => null, 'url' => '/settings/setup'];
+    $general = ['key' => 'general', 'label' => 'General', 'description' => 'The workspace display name and timezone.', 'icon' => 'sliders-horizontal', 'keywords' => ['name', 'rename', 'timezone', 'locale', 'details'], 'badge' => null, 'url' => '/settings/general'];
+    $email = ['key' => 'email', 'label' => 'Email sending', 'description' => 'The sender name, from address and reply-to of mail from this workspace.', 'icon' => 'mail', 'keywords' => ['smtp', 'sender', 'from', 'reply-to', 'domain', 'notifications'], 'badge' => null, 'url' => '/settings/email'];
+    $people = ['key' => 'people', 'label' => 'People', 'description' => 'Who belongs to this workspace, their roles, and who is invited.', 'icon' => 'users', 'keywords' => ['members', 'invite', 'team', 'roles', 'users', 'permissions'], 'badge' => null, 'url' => '/settings/people'];
+    $setup = ['key' => 'setup', 'label' => 'Setup', 'description' => 'What is set up, what is missing, and how to fix each: mail, media, security and the queue.', 'icon' => 'gauge', 'keywords' => ['status', 'health', 'configuration', 'queue', 'storage', 'checklist'], 'badge' => null, 'url' => '/settings/setup'];
     $this->get('/@alpha/settings', settingsLandingInertia())->assertOk()->assertJsonPath('component', 'Workspace/Sections/Index/Page')
         // One "Workspace" group for the workspace's sections (a group never repeats a lone item's label); each carries its lucide icon.
         ->assertJsonPath('props.groups', [['label' => 'Workspace', 'sections' => [$general, $email, $people, $setup]]]);
@@ -49,7 +49,7 @@ test('the landing page lists the registered sections in order', function () {
     $this->postJson('/logout')->assertNoContent();
     settingsLandingSignIn(3);
     $this->get('/@alpha/settings', settingsLandingInertia())->assertOk()
-        ->assertJsonPath('props.groups.1.sections', [$general, $email, ['key' => 'plain', 'label' => 'Plain', 'description' => 'No icon given.', 'icon' => 'settings', 'badge' => null, 'url' => '/settings/plain']])->assertJsonCount(2, 'props.groups');
+        ->assertJsonPath('props.groups.1.sections', [$general, $email, ['key' => 'plain', 'label' => 'Plain', 'description' => 'No icon given.', 'icon' => 'settings', 'keywords' => [], 'badge' => null, 'url' => '/settings/plain']])->assertJsonCount(2, 'props.groups');
 });
 test('each section has its own page in both url forms', function () {
     require dirname(__DIR__).'/database/fixture.php';
@@ -72,7 +72,7 @@ test('the personal landing page lists the personal sections', function () {
     require dirname(__DIR__).'/database/fixture.php';
     settingsLandingSignIn(1);
     $this->get('/me', settingsLandingInertia())->assertOk()->assertJsonPath('component', 'Workspace/Sections/Index/Page')
-        ->assertJsonPath('props.groups', [['label' => 'Account', 'sections' => [['key' => 'profile', 'label' => 'Profile', 'description' => 'Your name, email address and photo.', 'icon' => 'user', 'badge' => null, 'url' => '/me/profile'], ['key' => 'password', 'label' => 'Password', 'description' => 'Change your password.', 'icon' => 'key-round', 'badge' => null, 'url' => '/me/password'], ['key' => 'security', 'label' => 'Security', 'description' => 'Two-factor authentication, signed-in devices and your security log.', 'icon' => 'shield-check', 'badge' => null, 'url' => '/me/security'], ['key' => 'workspaces', 'label' => 'Workspaces', 'description' => 'The workspaces you belong to.', 'icon' => 'building-2', 'badge' => null, 'url' => '/me/workspaces']]]])
+        ->assertJsonPath('props.groups', [['label' => 'Account', 'sections' => [['key' => 'profile', 'label' => 'Profile', 'description' => 'Your name, email address and photo.', 'icon' => 'user', 'keywords' => ['name', 'email', 'avatar', 'photo', 'account'], 'badge' => null, 'url' => '/me/profile'], ['key' => 'password', 'label' => 'Password', 'description' => 'Change your password.', 'icon' => 'key-round', 'keywords' => ['change', 'reset', 'login', 'sign in'], 'badge' => null, 'url' => '/me/password'], ['key' => 'security', 'label' => 'Security', 'description' => 'Two-factor authentication, signed-in devices and your security log.', 'icon' => 'shield-check', 'keywords' => ['2fa', 'mfa', 'two-factor', 'sessions', 'devices', 'passkey', 'log'], 'badge' => null, 'url' => '/me/security'], ['key' => 'workspaces', 'label' => 'Workspaces', 'description' => 'The workspaces you belong to.', 'icon' => 'building-2', 'keywords' => ['switch', 'leave', 'teams', 'organisations'], 'badge' => null, 'url' => '/me/workspaces']]]])
         ->assertJsonPath('props.layout.breadcrumbs', [['label' => 'Product name', 'url' => '/', 'current' => false, 'home' => true, 'title' => null], ['label' => 'Account', 'url' => '/me', 'current' => true, 'home' => false, 'title' => null]]);
     $this->getJson('/me')->assertOk()->assertJsonPath('sections.3.key', 'workspaces');
     $this->postJson('/logout')->assertNoContent();

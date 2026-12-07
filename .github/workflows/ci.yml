@@ -9,12 +9,14 @@ on:
 permissions:
   contents: read
 
-# Draft and ready runs keep separate groups, so a draft snapshot never cancels the full run; a newer push to a PR cancels its older run, never main's.
+# Draft and ready runs keep separate groups, so a draft snapshot never cancels the full run; a newer push to a PR, or a repeat manual run on the same branch, cancels the older run, never main's pushes.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.draft }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
 
 env:
+  # The one PHP version production runs (the template's apps deploy to Laravel Cloud, php_major_version 8.5); CI tests nothing else (the product owner's decision, Dec 1).
+  PHP_VERSION: '8.5'
   PHP_EXTENSIONS: pdo_sqlite, sqlite3, pdo_pgsql, exif, sockets, intl, zip, imagick
   # The strict gate: tey/standards rule 51 (CI shape) fails instead of advising.
   PREFLIGHT_CI_ENFORCE: 'true'
@@ -45,7 +47,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ env.PHP_VERSION }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           coverage: none
       - run: composer install --no-interaction
@@ -53,15 +55,10 @@ jobs:
 
   # The PHP suite runs on PostgreSQL, in parallel, each worker on its own database `{DB_DATABASE}_w{token}` (tests/environment.php).
   php:
-    name: PHP ${{ matrix.php }} (PostgreSQL)
+    name: PHP 8.5 (PostgreSQL)
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        # One deploy PHP version on pull requests; the next one too on main.
-        php: ${{ github.event_name == 'pull_request' && fromJSON('["8.4"]') || fromJSON('["8.4", "8.5"]') }}
     services:
       postgres:
         image: postgres:17
@@ -78,11 +75,15 @@ jobs:
       DB_DATABASE: starter
       DB_USERNAME: starter
       DB_PASSWORD: starter
+      # Pest runs as production does: the app connects as a runtime role that doesn't own the tables and can't bypass RLS (kit:rls:role, granted
+      # on each worker's database by tests/application.php), while `starter`, the service's superuser, only migrates. As `starter`, no policy ran.
+      DB_RUNTIME_USERNAME: starter_runtime
+      DB_RUNTIME_PASSWORD: runtime-ci
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ matrix.php }}
+          php-version: ${{ env.PHP_VERSION }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           coverage: none
       - run: composer install --no-interaction
@@ -129,7 +130,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ env.PHP_VERSION }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           coverage: none
       - uses: actions/setup-node@v4
@@ -183,7 +184,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ env.PHP_VERSION }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           coverage: none
       - uses: actions/setup-node@v4
@@ -220,7 +221,7 @@ jobs:
       # The kit's shared components, kitImports and alertVariants load from vendor/tey/kit (kit 0.18), so the build and the Node tests need it.
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ env.PHP_VERSION }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           coverage: none
       - run: composer install --no-interaction
@@ -239,7 +240,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ env.PHP_VERSION }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           coverage: none
       - run: composer install --no-interaction
@@ -268,7 +269,7 @@ jobs:
           path: app
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ env.PHP_VERSION }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           coverage: none
       - uses: actions/setup-node@v4

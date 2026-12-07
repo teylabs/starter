@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Tests\RecordsCase;
 use Tests\StorageCase;
 use Tests\TestCase;
@@ -218,7 +219,16 @@ function migrateAppModules(): void
 {
     $migrations = glob(dirname(__DIR__).'/app/Modules/*/Database/Migrations/*.php') ?: [];
     usort($migrations, fn (string $a, string $b): int => strcmp(basename($a), basename($b)));
-    foreach ($migrations as $migration) {
-        (require $migration)->up();
+    // As the migrator, as `migrate` runs them: a separate runtime role (CI's) may not create or alter tables.
+    $serving = DB::getDefaultConnection();
+    if ($serving === 'pgsql' && config('database.connections.pgsql_admin') !== null) {
+        DB::setDefaultConnection('pgsql_admin');
+    }
+    try {
+        foreach ($migrations as $migration) {
+            (require $migration)->up();
+        }
+    } finally {
+        DB::setDefaultConnection($serving);
     }
 }

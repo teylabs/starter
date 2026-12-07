@@ -56,9 +56,14 @@ if ($selected === 'pgsql') {
     }
     putenv('DB_DATABASE='.$database);
     $_ENV['DB_DATABASE'] = $_SERVER['DB_DATABASE'] = $database;
-    // The runtime role `composer setup` writes to .env belongs to the app's own database, not the test databases: both connections log in
-    // as the test login, so a suite after a local setup migrates and serves as it does in CI.
-    foreach (['DB_RUNTIME_USERNAME' => (string) getenv('DB_USERNAME'), 'DB_RUNTIME_PASSWORD' => (string) getenv('DB_PASSWORD')] as $key => $value) {
+    // The runtime role `composer setup` writes to .env belongs to the app's own database, not the test databases, so .env's never applies here
+    // (this file runs before .env is read). A runtime role in the process environment is kept: CI passes one so its tests run as production
+    // does, as a role that doesn't own the tables and can't bypass RLS (tests/application.php grants it on each test database). Without one,
+    // both connections log in as the test login.
+    $runtime = getenv('DB_RUNTIME_USERNAME') ?: '';
+    $runtime = $runtime === '' ? ['DB_RUNTIME_USERNAME' => (string) getenv('DB_USERNAME'), 'DB_RUNTIME_PASSWORD' => (string) getenv('DB_PASSWORD')]
+        : ['DB_RUNTIME_USERNAME' => $runtime, 'DB_RUNTIME_PASSWORD' => (string) getenv('DB_RUNTIME_PASSWORD')];
+    foreach ($runtime as $key => $value) {
         putenv($key.'='.$value);
         $_ENV[$key] = $_SERVER[$key] = $value;
     }

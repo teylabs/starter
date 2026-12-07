@@ -11,7 +11,7 @@ That is all. Roles and permissions follow the migration by themselves, so there 
 
 - **`php artisan migrate --force --database=pgsql_admin`** migrates as the database's owner (`DB_*`), never as the runtime role the app serves requests on (see Row-level security below), and when the migrations end (or when there was nothing to migrate) the kit syncs the roles, then the permissions the features declare. The sync is gated by a fingerprint of the catalog (the configured roles and every registered permission with its default roles) kept in `app_meta`: an unchanged catalog writes nothing, a changed one (a release that adds a permission and no migration) is picked up by the deploy's own migrate, and a fresh database always syncs. A rollback does not sync, and a failing sync fails the migrate, so the deploy stops. Permissions are created once with their default roles: a default someone removed is not granted again.
 - **`php artisan optimize`** comes after the migration and builds every cache: config, routes, views, events, glhd/gretel's breadcrumbs, laravel-data's and the discovered structures, laravel-settings' and tey/mod's discovery. Each registers itself with `optimize` (and `optimize:clear`), so there are no cache lines of their own.
-- **`/up` is the health check**, for monitoring only. Besides Laravel's own, it fails (500) on a missing `APP_KEY`, a missing table the kit needs (and `sessions` with `SESSION_DRIVER=database`) and, in production, `APP_DEBUG` on or unresolved brand placeholders. A pass is remembered for thirty seconds. Nothing deploys on it; a failing `/up` is an alert, not a gate.
+- **`/up` is the health check**, for monitoring only. Besides Laravel's own, it fails (500) on a missing `APP_KEY`, a missing table the kit needs (and `sessions` with `SESSION_DRIVER=database`) and, in production, `APP_DEBUG` on or unresolved brand placeholders. A pass is remembered for thirty seconds. Nothing deploys on it; a failing `/up` is an alert, not a gate. It is the one path that skips the trusted-host check, so Laravel Cloud's startup and readiness probes, which send the pod IP as Host, reach it.
 - **`php artisan kit:preflight`** is optional. It is tey/standards' full preflight, with a non-zero exit on a misconfigured production, for a pipeline that wants a blocking gate (run it before or after the two lines). The standard deploy does not need it.
 - **`concierge:owners --workspace=<key>`** keeps the owner named in `CONCIERGE_OWNERS` on that workspace, if the app uses it. It is safe on every deploy: it never removes a user or an ownership, and it refuses (non-zero) a missing or unknown workspace.
 
@@ -75,13 +75,13 @@ Row-level security is on whenever `DB_CONNECTION=pgsql` (`KIT_RLS=false` turns i
 | The owner | `DB_USERNAME`, `DB_PASSWORD` (the `pgsql_admin` connection) | Migrations, seeders and operator commands (`--database=pgsql_admin`; a plain `migrate`, `migrate:*`, `db:seed` or `db:wipe` uses it by default). Owns every table |
 | The runtime role | `DB_RUNTIME_USERNAME`, `DB_RUNTIME_PASSWORD` (the `pgsql` connection) | Every request and queued job. Owns nothing, can't bypass RLS |
 
-Without `DB_RUNTIME_*` both connections log in as the owner, which works but enforces nothing; `kit:preflight` and `/up` refuse it in production. On first deploy, after the first migrate, create the runtime role once and set its variables:
+Without `DB_RUNTIME_*` both connections log in as the owner, which works but enforces nothing; `kit:preflight` and `/up` refuse it in production. On first deploy, after the first migrate, create the runtime role and set its variables:
 
 ```sh
 DB_RUNTIME_PASSWORD=<a new random password> php artisan kit:rls:role app_runtime --database=pgsql_admin
 ```
 
-Then set `DB_RUNTIME_USERNAME=app_runtime` and `DB_RUNTIME_PASSWORD` on the environment and redeploy. The command is safe to re-run; it also grants the role every future table through default privileges. On Laravel Cloud the owner is the database user Cloud injects. The **Production rehearsal** CI job does the same with throwaway values on every pull request.
+Then set `DB_RUNTIME_USERNAME=app_runtime` and `DB_RUNTIME_PASSWORD` on the environment and redeploy. After that, the kit re-applies the runtime role's grants after every `migrate`, so a table created by any migrating login is granted too; `kit:preflight` lists any table the role still can't reach. Default privileges alone only cover tables the same login creates. On Laravel Cloud the owner is the database user Cloud injects. The **Production rehearsal** CI job does the same with throwaway values on every pull request.
 
 ## Queues
 
