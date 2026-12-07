@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3b2a7821c7913525becc7a3049589cea",
+    "content-hash": "fcb02c060a262802160dd3b5ba179582",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -11049,16 +11049,16 @@
         },
         {
             "name": "tey/standards",
-            "version": "v0.29.0",
+            "version": "v0.29.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/standards.git",
-                "reference": "14a217e1185647f09d3def620b7b23098fe6c22f"
+                "reference": "de5cec3e47cafe76c72ba6c95e99c98053d12860"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/standards/zipball/14a217e1185647f09d3def620b7b23098fe6c22f",
-                "reference": "14a217e1185647f09d3def620b7b23098fe6c22f",
+                "url": "https://api.github.com/repos/teylabs/standards/zipball/de5cec3e47cafe76c72ba6c95e99c98053d12860",
+                "reference": "de5cec3e47cafe76c72ba6c95e99c98053d12860",
                 "shasum": ""
             },
             "require": {
@@ -11133,7 +11133,7 @@
             ],
             "support": {
                 "issues": "https://github.com/teylabs/standards/issues",
-                "source": "https://github.com/teylabs/standards/tree/v0.29.0"
+                "source": "https://github.com/teylabs/standards/tree/v0.29.1"
             },
             "funding": [
                 {
@@ -11141,8 +11141,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-07T17:32:52+00:00",
-            "published-time": "2026-12-07T17:32:57+00:00"
+            "time": "2026-12-07T17:44:52+00:00",
+            "published-time": "2026-12-07T17:44:58+00:00"
         },
         {
             "name": "tijsverkoyen/css-to-inline-styles",

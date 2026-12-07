@@ -29,7 +29,7 @@
         "tey/concierge": "^0.12.1",
         "tey/kit": "^0.75.0",
         "tey/mod": "^0.11",
-        "tey/standards": "^0.29"
+        "tey/standards": "^0.29.1"
     },
     "require-dev": {
         "larastan/larastan": "^3.9",
