@@ -51,6 +51,9 @@ test('the runtime role sees only the current workspace\'s rows and cannot write 
             ->toThrow(QueryException::class);
         expect(Rls::within(2, fn () => $runtime->table('rls_probe')->pluck('label')->all()))->toBe(['two'], 'the refused row was not written');
     } finally {
+        // Back to the runtime role and RLS connection, first, before any cleanup that could throw, so later tests in this worker don't run as the table owner.
+        DB::setDefaultConnection($previous);
+        config(['kit.tenancy.rls.connection' => $previousRls]);
         // Cleanup covers a setup that failed part-way: whatever the probe created goes, so later tests in this worker start clean.
         DB::purge('rls_runtime');
         if (isset($owner, $role)) {
@@ -61,8 +64,5 @@ test('the runtime role sees only the current workspace\'s rows and cannot write 
                 }
             }
         }
-        // Back to the runtime role and RLS connection, whatever failed above, so later tests in this worker don't run as the table owner.
-        DB::setDefaultConnection($previous);
-        config(['kit.tenancy.rls.connection' => $previousRls]);
     }
 });
