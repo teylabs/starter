@@ -62,7 +62,7 @@ if ($selected === 'pgsql') {
     // both connections log in as the test login.
     $runtime = getenv('DB_RUNTIME_USERNAME') ?: '';
     // A runtime password without its username is a half-set environment: fail rather than quietly run as the owner, which bypasses RLS.
-    if ($runtime === '' && (getenv('DB_RUNTIME_PASSWORD') ?: '') !== '') {
+    if ($runtime === '' && ! in_array(getenv('DB_RUNTIME_PASSWORD'), [false, ''], true)) {
         throw new RuntimeException('DB_RUNTIME_PASSWORD is set without DB_RUNTIME_USERNAME; set both, or neither to run as the test login.');
     }
     $runtime = $runtime === '' ? ['DB_RUNTIME_USERNAME' => (string) getenv('DB_USERNAME'), 'DB_RUNTIME_PASSWORD' => (string) getenv('DB_PASSWORD')]
