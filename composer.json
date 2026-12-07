@@ -6,8 +6,8 @@
     "require": {
         "php": "^8.4",
         "glhd/gretel": "^1.10",
-        "inertiajs/inertia-laravel": "^3.0",
-        "inertiaui/modal": "^3.1",
+        "inertiajs/inertia-laravel": "^3.8",
+        "inertiaui/modal": "^4.0.1",
         "inertiaui/notifications": "^1.0",
         "intervention/image": "^4.2",
         "laravel/fortify": "^1.41",
@@ -27,7 +27,7 @@
         "spatie/laravel-query-builder": "^7.3",
         "spatie/laravel-settings": "^3.9",
         "tey/concierge": "^0.12.1",
-        "tey/kit": "^0.75.0",
+        "tey/kit": "^0.105.3",
         "tey/mod": "^0.11",
         "tey/standards": "^0.29.1"
     },

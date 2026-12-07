@@ -34,7 +34,7 @@ return [
             'except' => [
                 'memberships', 'membership_scopes', 'ownerships', 'invitations', 'owner_invitations',
                 'roles', 'model_has_roles', 'model_has_permissions',
-                'audit_events', 'user_state', 'workspace_mail_identities', 'mcp_connections', 'mcp_runs',
+                'audit_events', 'user_state', 'workspace_mail_identities', 'mcp_connections', 'mcp_connection_workspaces', 'mcp_runs',
             ],
         ],
     ],

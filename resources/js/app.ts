@@ -1,5 +1,5 @@
 import { createInertiaApp } from '@inertiajs/vue3';
-import { putConfig, withInertiaModal } from '@inertiaui/modal-vue';
+import { ModalRoot, putConfig } from '@inertiaui/modal-vue';
 import { createApp, defineComponent, h } from 'vue';
 import type { DefineComponent } from 'vue';
 import '../css/app.css';
@@ -85,9 +85,8 @@ createInertiaApp({
         return sublayout ? [ShellLayout, sublayout] : ShellLayout;
     },
     setup({ el, App, props, plugin }) {
-        const app = createApp({ render: () => h(App, props) });
-        // Server-driven modals (inertiaui/modal): the package mounts them itself, so no slot is needed in a layout.
-        withInertiaModal(app as never);
+        // Server-driven modals (inertiaui/modal v4): ModalRoot wraps the App, so no slot is needed in a layout.
+        const app = createApp({ render: () => h(ModalRoot, null, { default: () => h(App, props) }) });
         app.use(plugin)
             .directive('focus', {
                 mounted: (element: HTMLElement, binding) => {

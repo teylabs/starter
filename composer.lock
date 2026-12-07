@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0238e9925cbf28cc346984eb514387bf",
+    "content-hash": "34659ee4dd597abb8373f4092473442c",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1737,32 +1737,32 @@
         },
         {
             "name": "inertiaui/modal",
-            "version": "3.2.0",
+            "version": "4.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inertiaui/modal.git",
-                "reference": "6dabc644e5448da1cb7a42d44831a9e0d16559a1"
+                "reference": "e0435c755a45169b39de861eb1f7d733f15c0645"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inertiaui/modal/zipball/6dabc644e5448da1cb7a42d44831a9e0d16559a1",
-                "reference": "6dabc644e5448da1cb7a42d44831a9e0d16559a1",
+                "url": "https://api.github.com/repos/inertiaui/modal/zipball/e0435c755a45169b39de861eb1f7d733f15c0645",
+                "reference": "e0435c755a45169b39de861eb1f7d733f15c0645",
                 "shasum": ""
             },
             "require": {
                 "illuminate/contracts": "^12.0||^13.0",
-                "inertiajs/inertia-laravel": "^3.0",
-                "php": "^8.2"
+                "inertiajs/inertia-laravel": "^3.8",
+                "php": "^8.3"
             },
             "conflict": {
                 "friendsofphp/php-cs-fixer": "<3.74.0"
             },
             "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
                 "larastan/larastan": "^3.9",
-                "laravel/dusk": "^8.3",
                 "laravel/pint": "^1.14",
                 "orchestra/testbench": "^10.0||^11.0",
-                "rector/rector": "^1.0.3||^2.3"
+                "rector/rector": "^2.9"
             },
             "type": "library",
             "extra": {
@@ -1773,11 +1773,8 @@
                 }
             },
             "autoload": {
-                "files": [
-                    "src/helpers.php"
-                ],
                 "psr-4": {
-                    "InertiaUI\\Modal\\": "src/"
+                    "InertiaUI\\Modal\\": "php/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -1788,7 +1785,7 @@
             "homepage": "https://github.com/inertiaui/modal",
             "support": {
                 "issues": "https://github.com/inertiaui/modal/issues",
-                "source": "https://github.com/inertiaui/modal/tree/3.2.0"
+                "source": "https://github.com/inertiaui/modal/tree/4.0.1"
             },
             "funding": [
                 {
@@ -1796,21 +1793,21 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-21T16:06:46+00:00",
-            "published-time": "2026-11-21T16:06:53+00:00"
+            "time": "2026-12-07T11:37:40+00:00",
+            "published-time": "2026-12-07T11:37:47+00:00"
         },
         {
             "name": "inertiaui/notifications",
-            "version": "1.1.0",
+            "version": "1.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inertiaui/notifications.git",
-                "reference": "e4d1eaea8d24abec61e2b28e211bbb1658c38a53"
+                "reference": "301c0fef960f0627b884b557042b871cc3499e23"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inertiaui/notifications/zipball/e4d1eaea8d24abec61e2b28e211bbb1658c38a53",
-                "reference": "e4d1eaea8d24abec61e2b28e211bbb1658c38a53",
+                "url": "https://api.github.com/repos/inertiaui/notifications/zipball/301c0fef960f0627b884b557042b871cc3499e23",
+                "reference": "301c0fef960f0627b884b557042b871cc3499e23",
                 "shasum": ""
             },
             "require": {
@@ -1876,8 +1873,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-30T14:49:36+00:00",
-            "published-time": "2026-11-30T14:49:43+00:00"
+            "time": "2026-12-07T07:38:23+00:00",
+            "published-time": "2026-12-07T07:38:28+00:00"
         },
         {
             "name": "intervention/gif",
@@ -6355,16 +6352,16 @@
         },
         {
             "name": "spatie/laravel-medialibrary",
-            "version": "11.23.15",
+            "version": "11.23.16",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-medialibrary.git",
-                "reference": "1a38ea7eeb6dc089eec575eaaf04e43f37284839"
+                "reference": "10f87cec149ac46b76d5d64e0cd4b9603013aa4a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-medialibrary/zipball/1a38ea7eeb6dc089eec575eaaf04e43f37284839",
-                "reference": "1a38ea7eeb6dc089eec575eaaf04e43f37284839",
+                "url": "https://api.github.com/repos/spatie/laravel-medialibrary/zipball/10f87cec149ac46b76d5d64e0cd4b9603013aa4a",
+                "reference": "10f87cec149ac46b76d5d64e0cd4b9603013aa4a",
                 "shasum": ""
             },
             "require": {
@@ -6449,7 +6446,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-medialibrary/issues",
-                "source": "https://github.com/spatie/laravel-medialibrary/tree/11.23.15"
+                "source": "https://github.com/spatie/laravel-medialibrary/tree/11.23.16"
             },
             "funding": [
                 {
@@ -6461,8 +6458,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-30T18:39:51+00:00",
-            "published-time": "2026-11-30T18:40:22+00:00"
+            "time": "2026-12-07T16:03:05+00:00",
+            "published-time": "2026-12-07T16:42:25+00:00"
         },
         {
             "name": "spatie/laravel-multitenancy",
@@ -6696,16 +6693,16 @@
         },
         {
             "name": "spatie/laravel-query-builder",
-            "version": "7.3.9",
+            "version": "7.3.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-query-builder.git",
-                "reference": "cc3c04129a87bb910570d97d9c44fe0ca9ef6656"
+                "reference": "dee20864308f99258e462ebcf9b6eec2a1aafbb8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-query-builder/zipball/cc3c04129a87bb910570d97d9c44fe0ca9ef6656",
-                "reference": "cc3c04129a87bb910570d97d9c44fe0ca9ef6656",
+                "url": "https://api.github.com/repos/spatie/laravel-query-builder/zipball/dee20864308f99258e462ebcf9b6eec2a1aafbb8",
+                "reference": "dee20864308f99258e462ebcf9b6eec2a1aafbb8",
                 "shasum": ""
             },
             "require": {
@@ -6766,8 +6763,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-11-13T09:17:31+00:00",
-            "published-time": "2026-11-13T09:20:05+00:00"
+            "time": "2026-12-03T10:08:34+00:00",
+            "published-time": "2026-12-03T10:08:54+00:00"
         },
         {
             "name": "spatie/laravel-settings",
@@ -10854,23 +10851,23 @@
         },
         {
             "name": "tey/kit",
-            "version": "v0.75.0",
+            "version": "v0.105.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/kit.git",
-                "reference": "2e27d5b6bbbefbb72c384f4bc1758c2f3ec81310"
+                "reference": "f4a6a5730910b0165f9c4792424f180ddcddfd42"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/kit/zipball/2e27d5b6bbbefbb72c384f4bc1758c2f3ec81310",
-                "reference": "2e27d5b6bbbefbb72c384f4bc1758c2f3ec81310",
+                "url": "https://api.github.com/repos/teylabs/kit/zipball/f4a6a5730910b0165f9c4792424f180ddcddfd42",
+                "reference": "f4a6a5730910b0165f9c4792424f180ddcddfd42",
                 "shasum": ""
             },
             "require": {
                 "composer/semver": "^3.4",
                 "glhd/gretel": "^1.10",
                 "illuminate/support": "^13.0",
-                "inertiaui/modal": "^3.1",
+                "inertiaui/modal": "^4.0.1",
                 "inertiaui/notifications": "^1.0",
                 "lorisleiva/laravel-actions": "^2.12",
                 "php": "~8.4.0 || ~8.5.0",
@@ -10882,7 +10879,7 @@
                 "tey/mod": "^0.11.6 || ^0.12 || ^0.13 || ^0.14"
             },
             "require-dev": {
-                "inertiajs/inertia-laravel": "^3.0",
+                "inertiajs/inertia-laravel": "^3.8",
                 "intervention/image": "^4.2",
                 "laravel/fortify": "^1.41",
                 "laravel/framework": "^13.0",
@@ -10898,7 +10895,7 @@
                 "spatie/typescript-transformer": "^3.3",
                 "symfony/event-dispatcher-contracts": "^3.5",
                 "symfony/polyfill-php83": "^1.32",
-                "tey/concierge": "^0.14",
+                "tey/concierge": "^0.14.1",
                 "tey/standards": "^0.14.2"
             },
             "suggest": {
@@ -10927,7 +10924,7 @@
             "description": "Feature kit for tenant-aware Laravel apps, built for the Tey Labs fleet.",
             "support": {
                 "issues": "https://github.com/teylabs/kit/issues",
-                "source": "https://github.com/teylabs/kit/tree/v0.75.0"
+                "source": "https://github.com/teylabs/kit/tree/v0.105.3"
             },
             "funding": [
                 {
@@ -10935,8 +10932,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-03T01:10:38+00:00",
-            "published-time": "2026-12-03T01:12:41+00:00"
+            "time": "2026-12-07T22:56:55+00:00",
+            "published-time": "2026-12-07T22:57:03+00:00"
         },
         {
             "name": "tey/mod",

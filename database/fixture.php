@@ -64,6 +64,22 @@ try {
         $t->timestamp('expires_at')->nullable();
         $t->timestamp('revoked_at')->nullable();
         $t->string('oauth_client_id')->nullable();
+        // kit 0.77: a connection may cover every workspace (all_workspaces), and records when it was made.
+        $t->json('all_workspaces')->nullable();
+        $t->timestamps();
+    });
+    // kit 0.77: the workspaces a connection covers besides its default one, each with its own consented scopes.
+    Schema::create('mcp_connection_workspaces', function (Blueprint $t): void {
+        $t->id();
+        $t->foreignId('connection_id')->constrained('mcp_connections')->cascadeOnDelete();
+        $t->foreignId('workspace_id')->constrained()->cascadeOnDelete();
+        $t->json('scopes');
+        $t->string('added_via', 20);
+        $t->timestamp('created_at')->nullable();
+        $t->timestamp('revoked_at')->nullable();
+        $t->unsignedBigInteger('revoked_by')->nullable();
+        $t->unique(['connection_id', 'workspace_id']);
+        $t->index('workspace_id');
     });
     Schema::create('workspace_entitlements', function (Blueprint $t): void {
         $t->id();
@@ -130,6 +146,7 @@ try {
         'session-ui/0001_01_02_000502_create_kit_user_state_table.php',
         'session-ui/0001_01_02_000503_add_user_foreign_key_to_kit_user_state_table.php',
         'settings/0001_01_02_000403_create_workspace_mail_identities_table.php',
+        'settings/0001_01_02_000405_add_domain_added_at_to_workspace_mail_identities.php',
         'session-ui/0001_01_02_000504_create_kit_account_deletions_table.php',
         'session-ui/0001_01_02_000505_add_finished_at_to_kit_account_deletions_table.php',
         'session-ui/2026_11_14_000506_rename_session_ui_tables.php',
@@ -165,6 +182,10 @@ $viewer = InviteMember::run(User::findOrFail(1), Workspace::findOrFail(1), 'acto
 AcceptInvitation::run(User::findOrFail(3), $viewer->token);
 DB::table('mcp_connections')->insert(['id' => 1, 'workspace_id' => 1, 'actor_id' => 1, 'scopes' => json_encode(['settings.read', 'settings.write'])]);
 DB::table('mcp_connections')->insert(['id' => 2, 'workspace_id' => 1, 'actor_id' => 1, 'scopes' => json_encode(['settings.read'])]);
+// Each connection covers its default workspace through a row, as kit's 0.77 migration backfills it.
+foreach ([1 => ['settings.read', 'settings.write'], 2 => ['settings.read']] as $connection => $scopes) {
+    DB::table('mcp_connection_workspaces')->insert(['connection_id' => $connection, 'workspace_id' => 1, 'scopes' => json_encode($scopes), 'added_via' => 'backfill', 'created_at' => now()]);
+}
 // PostgreSQL sequences do not follow explicit ids; move them past the synthetic rows.
 if (DB::getDriverName() === 'pgsql') {
     foreach (['users', 'mcp_connections'] as $table) {
