@@ -42,23 +42,25 @@ test('the runtime role sees only the current workspace\'s rows and cannot write 
         config(['database.connections.rls_runtime' => ['username' => $role, 'password' => 'probe-password'] + config('database.connections.pgsql'), 'kit.tenancy.rls.connection' => 'rls_runtime']);
         $runtime = DB::connection('rls_runtime');
 
-        try {
-            // The owner the migrations run as is not the role requests run as.
-            expect($runtime->selectOne('select current_user as name')->name)->toBe($role);
-            expect($runtime->table('rls_probe')->pluck('label')->all())->toBe([], 'outside a workspace nothing is visible');
-            expect(Rls::within(1, fn () => $runtime->table('rls_probe')->pluck('label')->all()))->toBe(['one']);
-            expect(Rls::within(2, fn () => $runtime->table('rls_probe')->pluck('label')->all()))->toBe(['two']);
-            expect(fn () => Rls::within(1, fn () => $runtime->table('rls_probe')->insert(['workspace_id' => 2, 'label' => 'smuggled'])))
-                ->toThrow(QueryException::class);
-            expect(Rls::within(2, fn () => $runtime->table('rls_probe')->pluck('label')->all()))->toBe(['two'], 'the refused row was not written');
-        } finally {
-            DB::purge('rls_runtime');
-            $owner->statement('drop table rls_probe');
-            foreach (['revoke all on all tables in schema public from %s', 'revoke all on all sequences in schema public from %s', 'alter default privileges in schema public revoke all on tables from %s', 'alter default privileges in schema public revoke all on sequences from %s', 'revoke usage on schema public from %s', 'drop role %s'] as $sql) {
-                $owner->statement(sprintf($sql, $role));
+        // The owner the migrations run as is not the role requests run as.
+        expect($runtime->selectOne('select current_user as name')->name)->toBe($role);
+        expect($runtime->table('rls_probe')->pluck('label')->all())->toBe([], 'outside a workspace nothing is visible');
+        expect(Rls::within(1, fn () => $runtime->table('rls_probe')->pluck('label')->all()))->toBe(['one']);
+        expect(Rls::within(2, fn () => $runtime->table('rls_probe')->pluck('label')->all()))->toBe(['two']);
+        expect(fn () => Rls::within(1, fn () => $runtime->table('rls_probe')->insert(['workspace_id' => 2, 'label' => 'smuggled'])))
+            ->toThrow(QueryException::class);
+        expect(Rls::within(2, fn () => $runtime->table('rls_probe')->pluck('label')->all()))->toBe(['two'], 'the refused row was not written');
+    } finally {
+        // Cleanup covers a setup that failed part-way: whatever the probe created goes, so later tests in this worker start clean.
+        DB::purge('rls_runtime');
+        if (isset($owner, $role)) {
+            $owner->statement('drop table if exists rls_probe');
+            if ($owner->selectOne('select count(*) as n from pg_roles where rolname = ?', [$role])->n > 0) {
+                foreach (['revoke all on all tables in schema public from %s', 'revoke all on all sequences in schema public from %s', 'alter default privileges in schema public revoke all on tables from %s', 'alter default privileges in schema public revoke all on sequences from %s', 'revoke usage on schema public from %s', 'drop role %s'] as $sql) {
+                    $owner->statement(sprintf($sql, $role));
+                }
             }
         }
-    } finally {
         // Back to the runtime role and RLS connection, whatever failed above, so later tests in this worker don't run as the table owner.
         DB::setDefaultConnection($previous);
         config(['kit.tenancy.rls.connection' => $previousRls]);
