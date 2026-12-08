@@ -229,6 +229,9 @@ function featureSeamsReleased(bool $withNotes): array
         sort($schema[$name]['foreign_keys']);
     }
     $schema['workspace_secrets'] = json_decode(file_get_contents(__DIR__.'/Fixtures/schema-workspace-secrets.json'), true);
+    // kit 0.76 to 0.105: one MCP connection across several workspaces (mcp_connection_workspaces, all_workspaces and timestamps on mcp_connections,
+    // workspace_id on mcp_intents) and when a mail identity's custom domain was added.
+    $schema = [...$schema, ...json_decode(file_get_contents(__DIR__.'/Fixtures/schema-kit-0.105.json'), true)];
     ksort($schema);
 
     return $schema;
