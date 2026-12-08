@@ -86,7 +86,9 @@ createInertiaApp({
     },
     setup({ el, App, props, plugin }) {
         // Server-driven modals (inertiaui/modal v4): ModalRoot wraps the App, so no slot is needed in a layout.
-        const app = createApp({ render: () => h(ModalRoot, null, { default: () => h(App, props) }) });
+        const app = createApp({
+            render: () => h(ModalRoot, null, { default: () => h(App, props) }),
+        });
         app.use(plugin)
             .directive('focus', {
                 mounted: (element: HTMLElement, binding) => {
