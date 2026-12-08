@@ -13,9 +13,9 @@ Guidance for contributors and coding agents working in this repository.
 
 ## Gates
 
-Ship the way Amp's Ship does: commit, fetch and rebase onto `origin/main`, run the full suite in your environment (the commands below), then push straight to `main` with no pull request. If `main` moved, rebase and push again. `main` deploys, and CI runs on `main` afterwards; a red run is fixed forward or reverted at once. Stop and ask before resolving a conflict that changes behaviour. While iterating, `composer test` (TIA, impacted tests) or the one file you changed is enough; the full suite is for the push. A change to sign-in, billing or payments, migrations, or RLS and other data-access rules gets a Copilot review requested by hand before the push.
+Ship the way Amp's Ship does: commit, fetch and rebase onto `origin/main`, run the full suite in your environment (the commands below), then push straight to `main` with no pull request. If `main` moved, rebase and push again. `main` deploys. CI on a push to `main` runs only the lint jobs (Privacy, Standards, Pint, Kit parity, Node lint); the push note carries the suite's result from your environment. A red run is fixed forward or reverted at once. Stop and ask before resolving a conflict that changes behaviour. While iterating, `composer test` (TIA, impacted tests) or the one file you changed is enough; the full suite is for the push. A change to sign-in, billing or payments, migrations, or RLS and other data-access rules gets a Copilot review requested by hand before the push.
 
-The full suite, which CI also runs on `main`:
+The full suite, which CI runs only on a manual run (Actions › CI › Run workflow):
 
 ```sh
 composer install --no-interaction
