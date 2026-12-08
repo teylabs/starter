@@ -14,6 +14,7 @@ const FEATURE_GRAPH_REQUIRES = [
     'Notes' => ['Workspaces', 'Access', 'WorkspaceUi'],
     'Finalize' => ['Workspaces', 'Access'],
     'Deliver' => ['Workspaces', 'Access', 'Finalize'],
+    'EarlyAccess' => ['Workspaces'],
 ];
 /** Library features use no host class; everything else under Tey\Kit\ belongs to the composition root or the lifecycle. */
 const FEATURE_GRAPH_PREFIX = 'Tey\\Kit\\';

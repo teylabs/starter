@@ -115,12 +115,12 @@ test('links flip from short to full when a second workspace appears', function (
 
     // One workspace: the shell's links, the page's own URLs and the redirects after a write are short; nothing is switchable.
     $page = $this->get('/records', $inertia)->assertOk()
-        ->assertJsonPath('props.shell.workspace.url', '/')->assertJsonCount(1, 'props.shell.switcher.choices')
+        ->assertJsonPath('props.shell.workspace.url', '/@alpha')->assertJsonCount(1, 'props.shell.switcher.choices')
         ->assertJsonPath('props.create_url', '/records')->json('props');
     // Notes is opt-in (kit.features, kit:scaffold notes): its link appears only once adopted.
-    expect(array_column($page['shell']['navigation'], 'url'))->toBe(['/', ...(notesAdopted() ? ['/notes'] : []), '/records', '/settings']);
+    expect(array_column($page['shell']['navigation'], 'url'))->toBe(['/@alpha', ...(notesAdopted() ? ['/notes'] : []), '/records', '/settings']);
     expect(array_values($page['actions'])[0]['url'])->toStartWith('/records/');
-    $this->get('/me/workspaces', $inertia)->assertRedirect('/');
+    $this->get('/me/workspaces', $inertia)->assertRedirect('/@alpha');
     $this->post('/records', ['title' => 'Short'], $inertia)->assertRedirect('/records');
 
     // A second workspace appears mid-session: nothing else changes, but the switcher has choices and every link is the full form.

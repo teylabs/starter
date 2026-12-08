@@ -9,6 +9,7 @@ use Laravel\Passport\Passport;
 use Laravel\Pennant\Feature;
 use Tey\Kit\Dashboard\ReadDashboard;
 use Tey\Kit\Features\Core\Registry;
+use Tey\Kit\Features\Mcp\Tools\ListWorkspaces;
 use Tey\Kit\Features\Notes\Integrations\Mcp\DeleteNote;
 use Tey\Kit\Features\Notes\Integrations\Mcp\ListNotes;
 use Tey\Kit\Features\Notes\Integrations\Mcp\ReadNote;
@@ -55,7 +56,7 @@ test('registry contributions match the released wiring', function () {
     $registry = app(Registry::class);
     // Notes contributes only once adopted (kit.features, kit:scaffold notes); these pins hold for both.
     $notes = notesAdopted();
-    expect($registry->mcpTools())->toBe([ReadSettings::class, UpdateSettings::class, ReadMailIdentity::class, ReadSetup::class, ...($notes ? [ListNotes::class, ReadNote::class, WriteNote::class, DeleteNote::class] : []), ReadDashboard::class, SearchWorkspace::class]);
+    expect($registry->mcpTools())->toBe([ListWorkspaces::class, ReadSettings::class, UpdateSettings::class, ReadMailIdentity::class, ReadSetup::class, ...($notes ? [ListNotes::class, ReadNote::class, WriteNote::class, DeleteNote::class] : []), ReadDashboard::class, SearchWorkspace::class]);
     expect($registry->navigationLinks())->toBe([['ability' => 'dashboard.read', 'label' => 'Dashboard', 'suffix' => '', 'group' => 'workspace', 'order' => -10, 'active' => '', 'slot' => 'primary'], ...($notes ? [['ability' => 'notes.read', 'label' => 'Notes', 'suffix' => 'notes', 'group' => 'workspace', 'order' => 10, 'active' => null, 'slot' => 'primary']] : [])]);
     $scopes = ['mcp:use' => 'Act as you in the workspaces you approve, with what your role there allows', 'mcp:act' => 'Act as you in the workspaces you approve', 'settings.read' => 'Read workspace settings', 'settings.write' => 'Update workspace settings', 'dashboard.read' => 'Read the workspace dashboard', 'search.read' => 'Search the workspace', ...($notes ? ['notes.read' => 'Read workspace notes', 'notes.write' => 'Create, change and delete your workspace notes'] : [])];
     expect($registry->tokenScopes())->toBe($scopes);
@@ -117,9 +118,9 @@ function featureSeamsAssertKeptOnUpgrade(array $legacy): void
         }
     }
     // Since kit 0.18 each adopted feature's migrations load from the package: the 32 baselines, the three 0.18 renames, 0.24's two signed-in device migrations,
-    // 0.39's flag and tag tables, 0.43's two renames (kit_meta to app_meta, and the tag tables), and 0.51's two renames (mcp_connections, workspace_entitlements) and workspace_secrets.
+    // 0.39's flag and tag tables, 0.43's two renames (kit_meta to app_meta, and the tag tables), and 0.51's two renames (mcp_connections, workspace_entitlements) and workspace_secrets, and by 0.105 four more (the MCP connection workspaces table, all_workspaces and timestamps on mcp_connections, and domain_added_at).
     $kit = array_map(fn (string $path): string => basename($path, '.php'), array_merge(...array_map(fn (string $feature): array => glob(base_path('vendor/tey/kit/database/migrations/'.$feature.'/*.php')), config('kit.features'))));
-    expect($kit)->toHaveCount(notesAdopted() ? 44 : 43);
+    expect($kit)->toHaveCount(notesAdopted() ? 48 : 47);
     expect(array_diff($kit, $ran))->toBe([]);
     expect(app(Kernel::class)->call('migrate', ['--force' => true]))->toBe(0);
     expect(DB::table('migrations')->orderBy('id')->pluck('migration')->all())->toBe($ran);
