@@ -1,10 +1,14 @@
 name: CI
 
+# Full suites run in the environment of whoever ships, not on GitHub Actions (house rules rev 51, 2026-12-07). A pull request and a push to main run
+# the lint jobs only (Privacy, Standards, Pint, Kit parity, and Node's format and lint); the push note or PR body carries the orb's `composer test`
+# result. The test, deploy, rehearsal and fresh-clone jobs run on a manual workflow_dispatch (Actions › CI › Run workflow).
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -56,7 +60,7 @@ jobs:
   # The PHP suite runs on PostgreSQL, in parallel, each worker on its own database `{DB_DATABASE}_w{token}` (tests/environment.php).
   php:
     name: PHP 8.5 (PostgreSQL)
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -96,6 +100,7 @@ jobs:
 
   deploy:
     name: Deploy order (PostgreSQL, queue ${{ matrix.queue }})
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # As a platform with a database attached sets it: the database cache and sessions, and either queue (sync runs jobs in the request).
@@ -158,6 +163,7 @@ jobs:
 
   rehearsal:
     name: Production rehearsal (queue ${{ matrix.queue }}, keys ${{ matrix.keys }})
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # The deploy before the deploy: .env.production.example filled with throwaway values, migrated on PostgreSQL, then kit:preflight with the production-only checks ON (the mail
@@ -207,9 +213,8 @@ jobs:
       - name: The preflight, production-only checks on, reading that file as its environment
         run: php artisan kit:preflight --env-file="$RUNNER_TEMP/rehearsal.env"
 
-  node:
-    name: Node
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+  node-lint:
+    name: Node lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -228,6 +233,26 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint:check
+
+  node:
+    name: Node
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # The kit's shared components, kitImports and alertVariants load from vendor/tey/kit (kit 0.18), so the build and the Node tests need it.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - run: composer install --no-interaction
+      - run: npm ci
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
@@ -250,7 +275,7 @@ jobs:
 
   fresh-clone:
     name: Fresh clone
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
