@@ -52,8 +52,10 @@ test('the scan asks axe for WCAG 2.2 AA and best practice once the Inertia root 
     } finally {
         putenv($previous === false ? 'AXE_SURVEY' : 'AXE_SURVEY='.$previous);
     }
-    expect($page->scripts)->toHaveCount(2)->and($page->scripts[0])->toContain('getAnimations')->toContain('document.getElementById("app")')->toContain('childElementCount')
-        ->and($page->scripts[1])->toContain('"wcag22aa"')->toContain('"wcag2a"')->toContain('"best-practice"')->toContain('location.href')->not->toContain('impact ===');
+    // The page here already has axe (the probe answers null), so it is not loaded again.
+    expect($page->scripts)->toHaveCount(3)->and($page->scripts[0])->toContain('getAnimations')->toContain('document.getElementById("app")')->toContain('childElementCount')
+        ->and($page->scripts[1])->toContain('typeof window.axe')
+        ->and($page->scripts[2])->toContain('"wcag22aa"')->toContain('"wcag2a"')->toContain('"best-practice"')->toContain('location.href')->not->toContain('impact ===');
     expect(fn () => assertAccessible($page, 'home', fn () => null))->toThrow(ExpectationFailedException::class);
 });
 
@@ -106,5 +108,5 @@ test('AXE_BEST_PRACTICE=0 runs only the WCAG rules', function () use ($fixturePa
     } finally {
         putenv($previous === false ? 'AXE_BEST_PRACTICE' : 'AXE_BEST_PRACTICE='.$previous);
     }
-    expect($page->scripts[1])->toContain('"wcag22aa"')->not->toContain('"best-practice"');
+    expect($page->scripts[2])->toContain('"wcag22aa"')->not->toContain('"best-practice"');
 });

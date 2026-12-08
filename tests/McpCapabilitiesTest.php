@@ -3,6 +3,7 @@
 use App\Support\McpCapabilities;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
+use Tey\Kit\Features\Core\Mcp\ServedBeside;
 use Tey\Kit\Features\Core\Registry;
 
 test('the committed declaration matches the served tools', function () {
@@ -22,7 +23,7 @@ test('every path symbol and capability exists', function () {
         expect(base_path($entry['path']))->toBeFile();
         expect(array_diff($entry['capabilities'], $ids))->toBe([], $entry['path']);
     }
-    $served = array_map(fn (string $class): string => app($class)->name(), app(Registry::class)->mcpTools());
+    $served = array_map(fn (string $class): string => app($class)->name(), array_values(array_filter(app(Registry::class)->mcpTools(), fn (string $class): bool => ! is_subclass_of($class, ServedBeside::class))));
     foreach ($document['capabilities'] as $capability) {
         foreach ([...$capability['ui'], $capability['domain'], $capability['mcp']['entrypoint']] as $reference) {
             mcpCapabilitiesAssertDeclares($reference['path'], $reference['symbol']);

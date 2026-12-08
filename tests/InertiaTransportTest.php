@@ -29,8 +29,8 @@ test('inertia session pages share real operations and fresh navigation', functio
     Auth::forgetGuards();
 
     // One workspace: the list has nothing to choose, so it opens the workspace at its first page.
-    $this->get('/me/workspaces', $inertia)->assertRedirect('/');
-    $this->get('/', $inertia)->assertOk();
+    $this->get('/me/workspaces', $inertia)->assertRedirect('/@alpha');
+    $this->get('/@alpha', $inertia)->assertOk();
     $this->get('/@alpha/records', $inertia)->assertOk()->assertHeader('X-Inertia', 'true')
         ->assertJsonPath('component', 'Workspace/Record/Index/Page')->assertJsonPath('props.records.0.title', 'Alpha private')->assertJsonCount(1, 'props.records')
         ->assertJsonPath('props.shell.workspace.id', 1)->assertJsonCount(1, 'props.shell.switcher.choices')->assertJsonPath('props.shell.navigation.0.label', 'Dashboard');
@@ -67,7 +67,7 @@ test('inertia session pages share real operations and fresh navigation', functio
     Feature::flushCache();
     $navigation = $this->get('/@alpha/settings/general', $inertia)->assertOk()->assertJsonPath('props.shell.switcher.choices.0.slug', 'alpha')->json('props.shell.navigation');
     // The switcher's link for the one workspace comes from its own request (kit 0.23), in the short form.
-    $this->getJson('/me/switcher')->assertOk()->assertJsonPath('workspaces.0.url', '/');
+    $this->getJson('/me/switcher')->assertOk()->assertJsonPath('workspaces.0.url', '/@alpha');
     expect(collect($navigation)->firstWhere('current', true)['label'])->toBe('Settings');
 
     // A capability that is off is absent: a 404, not a 403.

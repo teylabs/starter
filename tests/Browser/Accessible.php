@@ -19,7 +19,7 @@ function accessibleSignIn(): mixed
     expect(app(Kernel::class)->call('starter:first-owner', ['--no-interaction' => true]))->toBe(0);
     ConciergeModels::user()::query()->where('email', config('concierge.local_login.account.email'))->firstOrFail()->forceFill(['password' => Hash::make('accessible-test-pass-1')])->save();
 
-    return visit('/login')->click('[data-local-login] button')->assertPathIs('/');
+    return visit('/login')->click('[data-local-login] button')->assertPathIs('/@local-owner');
 }
 
 it('passes axe on the dashboard and the People settings page', function (): void {

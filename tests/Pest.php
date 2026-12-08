@@ -111,6 +111,10 @@ function axeScan(object $page): array
     // (`@inertia`'s #app) is still empty and axe reports a page without a <main> or an <h1>. Wait (up to 5 s) for it to render.
     // Then scan settled pixels: wait (up to another 5 s, on its own deadline) for finite animations and transitions to finish, so contrast is never measured mid-fade.
     $page->script('async () => { const deadline = Date.now() + 5000; const root = document.getElementById("app"); while (root && root.childElementCount === 0 && Date.now() < deadline) { await new Promise((r) => setTimeout(r, 50)); } const settleBy = Date.now() + 5000; const running = () => document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations !== Infinity); while (running().length > 0 && Date.now() < settleBy) { await Promise.race([Promise.all(running().map((a) => a.finished.catch(() => null))), new Promise((r) => setTimeout(r, 250))]); } await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }');
+    // pest-plugin-browser 5.3 loads axe only for its own accessibility assertion, so load it here when the page doesn't have it yet.
+    if ($page->script('() => typeof window.axe === "undefined"') === true) {
+        $page->script((string) file_get_contents(base_path('vendor/pestphp/pest-plugin-browser/resources/js/axe.min.js')));
+    }
     $tags = axeBestPracticeEnabled() ? [...AXE_TAGS, ...AXE_BEST_PRACTICE_TAGS] : AXE_TAGS;
     $scan = $page->script('async () => ({ url: location.href, violations: (await window.axe.run(document, { runOnly: { type: "tag", values: '.json_encode($tags).' } })).violations.map((v) => ({ id: v.id, impact: v.impact ?? "unknown", targets: v.nodes.map((n) => n.target.join(" ")), wcag: v.tags.some((t) => '.json_encode(AXE_TAGS).'.includes(t)) })) })');
 

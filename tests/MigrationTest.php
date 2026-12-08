@@ -63,6 +63,7 @@ test('clean framework schema and explicit synthetic package onboarding', functio
         '0001_01_02_000402_adopt_display_name_as_workspace_name',
         '0001_01_02_000403_create_workspace_mail_identities_table',
         '0001_01_02_000404_create_workspace_secrets_table',
+        '0001_01_02_000405_add_domain_added_at_to_workspace_mail_identities',
         '0001_01_02_000500_create_kit_security_events_table',
         '0001_01_02_000501_add_user_foreign_key_to_kit_security_events_table',
         '0001_01_02_000502_create_kit_user_state_table',
@@ -90,6 +91,10 @@ test('clean framework schema and explicit synthetic package onboarding', functio
         '2026_11_27_000305_rename_entitlements_table',
         '2026_11_27_000606_rename_connections_table',
         '2026_11_27_023626_create_telescope_entries_table',
+        // kit 0.76: one MCP connection across several workspaces.
+        '2026_12_03_000607_create_mcp_connection_workspaces_table',
+        '2026_12_03_000608_add_all_workspaces_to_mcp_connections',
+        '2026_12_03_000609_add_timestamps_to_mcp_connections',
         'create_concierge_tables',
         'create_concierge_tenant_invitations_table',
         'create_concierge_user_accounts_table',

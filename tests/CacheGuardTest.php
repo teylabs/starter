@@ -19,7 +19,7 @@ test('the app caches only arrays and scalars', function () {
     $this->postJson('/login', ['email' => 'actor1@example.test', 'password' => $password])->assertOk();
     $this->withCookie(config('session.cookie'), app('session')->getId());
     Auth::forgetGuards();
-    $this->get('/me/workspaces')->assertRedirect('/');
+    $this->get('/me/workspaces')->assertRedirect('/@alpha');
     $this->getJson('/@alpha/settings/general')->assertOk();
     $this->putJson('/@alpha/settings/general', ['display_name' => 'Cached Alpha', 'timezone' => 'UTC', 'expected_version' => 1, 'intent_key' => 'cache-guard'])->assertOk();
     $this->getJson('/@alpha/settings/general')->assertOk()->assertJsonPath('display_name', 'Cached Alpha');

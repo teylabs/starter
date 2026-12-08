@@ -52,13 +52,14 @@ it('walks an invitee from the invitation through the welcome steps to the dashbo
             expect($page->script('() => document.documentElement.scrollWidth - document.documentElement.clientWidth'))->toBeLessThanOrEqual(0);
         }
         $page->click('[data-welcome-skip]')
-            ->assertPathIs('/')
+            ->assertPathIs('/@local-owner')
             ->assertSeeIn('[data-slot="page-heading"]', 'Good')->assertSeeIn('[data-slot="page-heading"]', 'Bea')
             ->assertMissing('[data-welcome-card]')
-            ->assertSeeIn('[data-widget-you-setup]', 'Finish setting up')->assertSeeIn('[data-widget-you-setup]', 'Your timezone')->assertSeeIn('[data-widget-you-setup]', 'Your photo')
+            // The skipped steps come back as the dashboard's setup banner (kit 0.93), which replaced the You card's checklist.
+            ->assertSeeIn('[data-setup-banner="progress"]', 'set up')->assertSeeIn('[data-setup-banner="progress"]', 'next:')->assertPresent('[data-setup-banner-continue]')
             ->assertPresent('[data-shell-bar]')
             ->assertNoJavaScriptErrors();
-        assertAccessible($page, 'the dashboard with the setup checklist');
+        assertAccessible($page, 'the dashboard with the setup banner');
         foreach ([[390, 844], [1440, 900]] as [$width, $height]) {
             foreach (['light', 'dark'] as $theme) {
                 $page->resize($width, $height)->script('() => document.documentElement.classList.toggle("dark", '.($theme === 'dark' ? 'true' : 'false').')');
@@ -73,7 +74,7 @@ it('walks an invitee from the invitation through the welcome steps to the dashbo
 
 // Someone who left lands on their (empty) workspace list, which no longer redirects (kit 0.15.33); the no-workspace page is in the FocusShell,
 // and the account pages name the product where the switcher would be.
-it('lands a person with no workspace on their empty workspace list, and shows the no-workspace page in the FocusShell', function (): void {
+it('lands a person with no workspace on their account, shows their empty workspace list, and shows the no-workspace page in the FocusShell', function (): void {
     $environment = getenv('APP_ENV');
     try {
         putenv('APP_ENV=local');
@@ -83,7 +84,8 @@ it('lands a person with no workspace on their empty workspace list, and shows th
         expect(app(Kernel::class)->call('kit:first-run-demo', ['--fork' => 'left']))->toBe(0);
         preg_match('#https?://\S+/demo-login/\d+\?\S+#', app(Kernel::class)->output(), $link);
 
-        $page = visit($link[0])->assertPathIs('/me/workspaces');
+        // Kit 0.80 sends someone with no workspace to /me rather than the chooser.
+        $page = visit($link[0])->assertPathIs('/me')->navigate('/me/workspaces');
         $page->assertSeeIn('[data-workspaces-empty]', 'No workspaces yet')->assertNoJavaScriptErrors();
         assertAccessible($page, 'the empty workspace list');
         $page->navigate('/no-workspace')
@@ -121,7 +123,7 @@ it('sets the tz cookie on the first load and the server saves the zone from it',
         $zone = $page->script('() => Intl.DateTimeFormat().resolvedOptions().timeZone');
         expect($page->script('() => document.cookie.split("; ").find((c) => c.startsWith("tz="))'))->toBe('tz='.rawurlencode($zone));
         assertAccessible($page, 'the sign-in page');
-        $page->click('[data-local-login] button')->assertPathIs('/')->navigate('/me/profile')->assertNoJavaScriptErrors();
+        $page->click('[data-local-login] button')->assertPathIs('/@local-owner')->navigate('/me/profile')->assertNoJavaScriptErrors();
         assertAccessible($page, 'the Profile page');
         expect(UserState::get(1, 'timezone'))->toBe($zone);
     } finally {

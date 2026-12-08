@@ -25,7 +25,7 @@ it('renders a placeholder page and a planned settings section', function (): voi
         app(PlaceholderRoutes::class)->register();
         app('router')->getRoutes()->refreshNameLookups();
 
-        $page = visit('/login')->click('[data-local-login] button')->assertPathIs('/');
+        $page = visit('/login')->click('[data-local-login] button')->assertPathIs('/@local-owner');
         $page->navigate('/orders')->assertSeeIn('[data-slot="placeholder"]', 'Not built yet')->assertSeeIn('[data-placeholder-milestone]', 'Planned for the Orders release')
             ->assertPresent('[data-slot="placeholder"] a')->assertMissing('main form, main [role="status"]')->assertNoJavaScriptErrors();
         assertAccessible($page, 'the Orders placeholder page');

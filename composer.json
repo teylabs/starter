@@ -6,8 +6,8 @@
     "require": {
         "php": "^8.4",
         "glhd/gretel": "^1.10",
-        "inertiajs/inertia-laravel": "^3.0",
-        "inertiaui/modal": "^3.1",
+        "inertiajs/inertia-laravel": "^3.8",
+        "inertiaui/modal": "^4.0.1",
         "inertiaui/notifications": "^1.0",
         "intervention/image": "^4.2",
         "laravel/fortify": "^1.41",
@@ -27,7 +27,7 @@
         "spatie/laravel-query-builder": "^7.3",
         "spatie/laravel-settings": "^3.9",
         "tey/concierge": "^0.12.1",
-        "tey/kit": "^0.75.0",
+        "tey/kit": "^0.105.4",
         "tey/mod": "^0.11",
         "tey/standards": "^0.29.1"
     },
@@ -40,7 +40,7 @@
         "laravel/tinker": "^3.0",
         "opis/json-schema": "^2.4",
         "pestphp/pest": "^5.3.6",
-        "pestphp/pest-plugin-browser": "~5.1.2",
+        "pestphp/pest-plugin-browser": "^5.3",
         "pestphp/pest-plugin-drift": "^5.0",
         "pestphp/pest-plugin-laravel": "^5.0",
         "spatie/laravel-typescript-transformer": "^3.3"
