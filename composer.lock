@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9e9e213e4a6d65685e973aea2cd871aa",
+    "content-hash": "9d2bbe4af76d9528e77e7a0afdd1488a",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -10851,16 +10851,16 @@
         },
         {
             "name": "tey/kit",
-            "version": "v0.105.4",
+            "version": "v0.119.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/kit.git",
-                "reference": "f8da12160de8aaa531fada59c6bfe6dcafe94801"
+                "reference": "db9bc9791252d4e04081b22392c981fd24806587"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/kit/zipball/f8da12160de8aaa531fada59c6bfe6dcafe94801",
-                "reference": "f8da12160de8aaa531fada59c6bfe6dcafe94801",
+                "url": "https://api.github.com/repos/teylabs/kit/zipball/db9bc9791252d4e04081b22392c981fd24806587",
+                "reference": "db9bc9791252d4e04081b22392c981fd24806587",
                 "shasum": ""
             },
             "require": {
@@ -10924,7 +10924,7 @@
             "description": "Feature kit for tenant-aware Laravel apps, built for the Tey Labs fleet.",
             "support": {
                 "issues": "https://github.com/teylabs/kit/issues",
-                "source": "https://github.com/teylabs/kit/tree/v0.105.4"
+                "source": "https://github.com/teylabs/kit/tree/v0.119.1"
             },
             "funding": [
                 {
@@ -10932,8 +10932,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-07T23:20:50+00:00",
-            "published-time": "2026-12-07T23:20:57+00:00"
+            "time": "2026-12-09T22:33:28+00:00",
+            "published-time": "2026-12-09T22:33:35+00:00"
         },
         {
             "name": "tey/mod",
@@ -11046,16 +11046,16 @@
         },
         {
             "name": "tey/standards",
-            "version": "v0.29.1",
+            "version": "v0.31.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/standards.git",
-                "reference": "de5cec3e47cafe76c72ba6c95e99c98053d12860"
+                "reference": "53485578274c4ef919b2451f80cc5392851f8f17"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/standards/zipball/de5cec3e47cafe76c72ba6c95e99c98053d12860",
-                "reference": "de5cec3e47cafe76c72ba6c95e99c98053d12860",
+                "url": "https://api.github.com/repos/teylabs/standards/zipball/53485578274c4ef919b2451f80cc5392851f8f17",
+                "reference": "53485578274c4ef919b2451f80cc5392851f8f17",
                 "shasum": ""
             },
             "require": {
@@ -11130,7 +11130,7 @@
             ],
             "support": {
                 "issues": "https://github.com/teylabs/standards/issues",
-                "source": "https://github.com/teylabs/standards/tree/v0.29.1"
+                "source": "https://github.com/teylabs/standards/tree/v0.31.5"
             },
             "funding": [
                 {
@@ -11138,8 +11138,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-07T17:44:52+00:00",
-            "published-time": "2026-12-07T17:44:58+00:00"
+            "time": "2026-12-09T20:49:14+00:00",
+            "published-time": "2026-12-09T20:49:23+00:00"
         },
         {
             "name": "tijsverkoyen/css-to-inline-styles",
