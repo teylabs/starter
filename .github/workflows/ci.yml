@@ -38,7 +38,7 @@ jobs:
 
   standards:
     name: Standards
-    uses: teylabs/standards/.github/workflows/standards.yml@v0.11.74
+    uses: teylabs/standards/.github/workflows/standards.yml@d2fb5305b4be96f7918dcd18d289e33c8767d767 # v0.31.6
     with:
       base-ref: ${{ github.base_ref }}
       timeout-minutes: 15
