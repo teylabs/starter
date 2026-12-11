@@ -79,9 +79,10 @@ final class AppServiceProvider extends ServiceProvider
         // The kit's sign-in page takes the status and the local offer as extra props; this overrides session-ui's loginView with them. Concierge decides
         // whether the one-click local sign-in is offered: the offer is null wherever it isn't available. "Forgot your password?" is sent while Fortify's
         // resetPasswords feature is on (config/fortify.php), as the kit's own loginView sends it; the page draws no link without it.
-        // Fortify's stock limiters: Fortify throttles sign-in and the two-factor challenge by these names, and does nothing when they are undefined.
+        // Fortify throttles sign-in and the two-factor challenge by these names (config/fortify.php's limiters), and does nothing when they are undefined.
+        // A challenge is keyed by its pending login; one with no pending login falls back to the client's address, so it can't exhaust a key every client shares.
         RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(5)->by(Str::transliterate(Str::lower((string) $request->input(Fortify::username())).'|'.$request->ip())));
-        RateLimiter::for('two-factor', fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->session()->get('login.id')));
+        RateLimiter::for('two-factor', fn (Request $request): Limit => Limit::perMinute(5)->by($request->session()->has('login.id') ? 'login|'.$request->session()->get('login.id') : 'ip|'.$request->ip()));
         Fortify::loginView(fn () => Inertia::render('Auth/Login/Page', new LoginViewModel('Sign in', session('status'), app(LocalLogin::class)->offer()?->toArray(), forgot: Features::enabled(Features::resetPasswords()) ? '/forgot-password' : null)));
     }
 }
