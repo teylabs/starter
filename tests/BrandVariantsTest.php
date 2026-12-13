@@ -55,7 +55,7 @@ test('the switch chooses a preset for the session and clears it in a local envir
 
     // Signed in as the tests do; the environment becomes local for the page requests.
     brandVariantsLocal(true);
-    $this->get('/@alpha?brand=fill-one')->assertOk()->assertSee(':root{--primary:#2563eb;--primary-foreground:#ffffff;--ring:#1d4ed8', false)->assertSee('content="#2563eb"', false);
+    $this->get('/@alpha?brand=fill-one')->assertOk()->assertSee(':root{--primary:#2563eb;--primary-foreground:#ffffff;--ring:#2563eb', false)->assertSee('content="#2563eb"', false);
 
     // It stays for the session, and a second preset replaces it.
     $this->get('/@alpha', brandVariantsInertia())->assertOk();
