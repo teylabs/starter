@@ -10932,16 +10932,16 @@
         },
         {
             "name": "tey/kit",
-            "version": "v0.145.1",
+            "version": "v0.145.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/kit.git",
-                "reference": "a03a74657714bbfea63d5e786e7a970dad580aef"
+                "reference": "8fede61d7104f51cb147d34760950a4f70ca9e98"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/kit/zipball/a03a74657714bbfea63d5e786e7a970dad580aef",
-                "reference": "a03a74657714bbfea63d5e786e7a970dad580aef",
+                "url": "https://api.github.com/repos/teylabs/kit/zipball/8fede61d7104f51cb147d34760950a4f70ca9e98",
+                "reference": "8fede61d7104f51cb147d34760950a4f70ca9e98",
                 "shasum": ""
             },
             "require": {
@@ -11005,7 +11005,7 @@
             "description": "Feature kit for tenant-aware Laravel apps, built for the Tey Labs fleet.",
             "support": {
                 "issues": "https://github.com/teylabs/kit/issues",
-                "source": "https://github.com/teylabs/kit/tree/v0.145.1"
+                "source": "https://github.com/teylabs/kit/tree/v0.145.2"
             },
             "funding": [
                 {
@@ -11013,8 +11013,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-13T19:54:44+00:00",
-            "published-time": "2026-12-13T19:55:54+00:00"
+            "time": "2026-12-13T20:36:08+00:00",
+            "published-time": "2026-12-13T20:36:14+00:00"
         },
         {
             "name": "tey/mod",

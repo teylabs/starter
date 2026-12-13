@@ -67,7 +67,7 @@ test('delegated settings', function () {
     $this->withToken('invalid');
     mcpTransportRpc($connection, 'tools/list')->assertUnauthorized();
     $this->withToken($bearer);
-    mcpTransportRpc($connection, 'initialize', ['protocolVersion' => '2025-11-25', 'capabilities' => new stdClass, 'clientInfo' => ['name' => 'Synthetic client', 'version' => '1']])->assertOk()->assertJsonPath('result.serverInfo.name', 'Workspace operations');
+    mcpTransportRpc($connection, 'initialize', ['protocolVersion' => '2025-11-25', 'capabilities' => new stdClass, 'clientInfo' => ['name' => 'Synthetic client', 'version' => '1']])->assertOk()->assertJsonPath('result.serverInfo.name', config('app.name'));
     // kit 0.7+: a narrow connection lists only the tools its scopes cover: the settings reads and the update.
     mcpTransportRpc($connection, 'tools/list')->assertOk()->assertJsonCount(4, 'result.tools');
     // A connection granted settings only stays narrow: the dashboard read tool needs dashboard.read (or acts-as-me).
