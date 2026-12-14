@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "106ee1879d7944ea514d40d31e9e6861",
+    "content-hash": "5e6fe0421bc9ce540463a4a1ad5c7447",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1737,16 +1737,16 @@
         },
         {
             "name": "inertiaui/modal",
-            "version": "4.1.0",
+            "version": "4.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inertiaui/modal.git",
-                "reference": "c47bcf0af57185fe0ed3feeb39ac72de90d84df8"
+                "reference": "ece7b4f64c7a3452f11a4d828694a9ae86f942d9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inertiaui/modal/zipball/c47bcf0af57185fe0ed3feeb39ac72de90d84df8",
-                "reference": "c47bcf0af57185fe0ed3feeb39ac72de90d84df8",
+                "url": "https://api.github.com/repos/inertiaui/modal/zipball/ece7b4f64c7a3452f11a4d828694a9ae86f942d9",
+                "reference": "ece7b4f64c7a3452f11a4d828694a9ae86f942d9",
                 "shasum": ""
             },
             "require": {
@@ -1785,7 +1785,7 @@
             "homepage": "https://github.com/inertiaui/modal",
             "support": {
                 "issues": "https://github.com/inertiaui/modal/issues",
-                "source": "https://github.com/inertiaui/modal/tree/4.1.0"
+                "source": "https://github.com/inertiaui/modal/tree/4.2.0"
             },
             "funding": [
                 {
@@ -1793,8 +1793,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-10T16:17:23+00:00",
-            "published-time": "2026-12-10T16:17:29+00:00"
+            "time": "2026-12-14T13:01:17+00:00",
+            "published-time": "2026-12-14T13:01:23+00:00"
         },
         {
             "name": "inertiaui/notifications",
@@ -10932,16 +10932,16 @@
         },
         {
             "name": "tey/kit",
-            "version": "v0.149.0",
+            "version": "v0.152.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/kit.git",
-                "reference": "a07664971a5a20a4abf6732511efd0e4db59c24f"
+                "reference": "c82aa1c1ed199c050d70b90b533a9db724bb57cf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/kit/zipball/a07664971a5a20a4abf6732511efd0e4db59c24f",
-                "reference": "a07664971a5a20a4abf6732511efd0e4db59c24f",
+                "url": "https://api.github.com/repos/teylabs/kit/zipball/c82aa1c1ed199c050d70b90b533a9db724bb57cf",
+                "reference": "c82aa1c1ed199c050d70b90b533a9db724bb57cf",
                 "shasum": ""
             },
             "require": {
@@ -11005,7 +11005,7 @@
             "description": "Feature kit for tenant-aware Laravel apps, built for the Tey Labs fleet.",
             "support": {
                 "issues": "https://github.com/teylabs/kit/issues",
-                "source": "https://github.com/teylabs/kit/tree/v0.149.0"
+                "source": "https://github.com/teylabs/kit/tree/v0.152.2"
             },
             "funding": [
                 {
@@ -11013,8 +11013,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-14T00:07:32+00:00",
-            "published-time": "2026-12-14T00:07:38+00:00"
+            "time": "2026-12-14T14:09:57+00:00",
+            "published-time": "2026-12-14T14:10:05+00:00"
         },
         {
             "name": "tey/mod",
