@@ -24,7 +24,7 @@ test('a user with no workspace sees the chooser', function () {
 });
 test('a user with one workspace lands in it', function () {
     require dirname(__DIR__).'/database/fixture.php';
-    expect(homeLandingSignIn(2))->toBe(url('/'));
+    expect(homeLandingSignIn(2))->toBe(url('/@beta'));
 });
 test('a user with two workspaces keeps the chooser', function () {
     require dirname(__DIR__).'/database/fixture.php';
@@ -37,7 +37,7 @@ test('the workspace list opens a single workspace and lists several in the full 
     $inertia = ['X-Inertia' => 'true', 'Accept' => 'text/html', 'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(Request::create('/')) ?? ''];
     homeLandingSignIn(2);
     $this->withCookie(config('session.cookie'), app('session')->getId());
-    $this->get('/me/workspaces', $inertia)->assertRedirect('/');
+    $this->get('/me/workspaces', $inertia)->assertRedirect('/@beta');
     $invite = InviteMember::run(User::findOrFail(1), Workspace::findOrFail(1), 'actor2@example.test', new GrantSet(['viewer']));
     AcceptInvitation::run(User::findOrFail(2), $invite->token);
     $this->get('/me/workspaces', $inertia)->assertOk()->assertJsonPath('component', 'Workspace/Index/Page')

@@ -5,12 +5,16 @@ namespace App\Providers;
 use App\Console\Commands\FirstOwnerCommand;
 use App\Support\KitMigrationRepository;
 use Composer\InstalledVersions;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -75,6 +79,10 @@ final class AppServiceProvider extends ServiceProvider
         // The kit's sign-in page takes the status and the local offer as extra props; this overrides session-ui's loginView with them. Concierge decides
         // whether the one-click local sign-in is offered: the offer is null wherever it isn't available. "Forgot your password?" is sent while Fortify's
         // resetPasswords feature is on (config/fortify.php), as the kit's own loginView sends it; the page draws no link without it.
+        // Fortify throttles sign-in and the two-factor challenge by these names (config/fortify.php's limiters), and does nothing when they are undefined.
+        // A challenge is keyed by its pending login; one with no pending login falls back to the client's address, so it can't exhaust a key every client shares.
+        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(5)->by(Str::transliterate(Str::lower((string) $request->input(Fortify::username())).'|'.$request->ip())));
+        RateLimiter::for('two-factor', fn (Request $request): Limit => Limit::perMinute(5)->by($request->session()->has('login.id') ? 'login|'.$request->session()->get('login.id') : 'ip|'.$request->ip()));
         Fortify::loginView(fn () => Inertia::render('Auth/Login/Page', new LoginViewModel('Sign in', session('status'), app(LocalLogin::class)->offer()?->toArray(), forgot: Features::enabled(Features::resetPasswords()) ? '/forgot-password' : null)));
     }
 }

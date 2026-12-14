@@ -58,7 +58,7 @@ test('the trail to a record page in both url forms', function () {
     require dirname(__DIR__).'/database/fixture.php';
     RecordsFixtureProvider::install();
     breadcrumbsSignIn(1);
-    $home = ['label' => 'Product name', 'url' => '/', 'current' => false, 'home' => true, 'title' => null];
+    $home = ['label' => 'Product name', 'url' => '/@alpha', 'current' => false, 'home' => true, 'title' => null];
 
     // One workspace: the crumbs link in the short form, whichever form the page was reached by.
     foreach (['/records/1', '/@alpha/records/1'] as $path) {
@@ -69,8 +69,8 @@ test('the trail to a record page in both url forms', function () {
     // A list page is the home icon and itself.
     $this->get('/records', breadcrumbsInertia())->assertOk()->assertJsonPath('props.layout.breadcrumbs', [$home, ['label' => 'Records', 'url' => '/records', 'current' => true, 'home' => false, 'title' => null]]);
 
-    // The dashboard and settings are siblings under home, not nested.
-    $this->get('/', breadcrumbsInertia())->assertOk()->assertJsonPath('props.layout.breadcrumbs', [[...$home, 'current' => true]]);
+    // The dashboard and settings are siblings under home, not nested; the dashboard is its own crumb at the workspace's address.
+    $this->get('/@alpha', breadcrumbsInertia())->assertOk()->assertJsonPath('props.layout.breadcrumbs', [$home, ['label' => 'Dashboard', 'url' => '/@alpha', 'current' => true, 'home' => false, 'title' => null]]);
     $this->get('/settings', breadcrumbsInertia())->assertOk()->assertJsonPath('props.layout.breadcrumbs', [$home, ['label' => 'Settings', 'url' => '/settings', 'current' => true, 'home' => false, 'title' => null]]);
 
     // Two workspaces: the same trail, in the full form; home is "/" and is named by the workspace.
@@ -110,7 +110,7 @@ test('the current crumb is a real link to its own url', function () {
     breadcrumbsSignIn(1);
 
     // The last crumb carries its own URL (a link, not plain text) and is marked current; the ancestors are not.
-    foreach (['/', '/settings', '/settings/general', '/records', '/records/1', '/me'] as $path) {
+    foreach (['/@alpha', '/settings', '/settings/general', '/records', '/records/1', '/me'] as $path) {
         $crumbs = $this->get($path, breadcrumbsInertia())->assertOk()->json('props.layout.breadcrumbs');
         $last = end($crumbs);
         expect($last['current'])->toBeTrue($path);

@@ -271,8 +271,8 @@ test('the invite and change role modals are server routes with the pages authori
     require dirname(__DIR__).'/database/fixture.php';
     peopleSignIn(1);
 
-    // Opened directly, the modal URL renders People with the modal's data on it; fetched as a modal it is the modal page alone.
-    $direct = $this->get('/@alpha/settings/people/invitations', peopleInertia())->assertOk()->assertJsonPath('component', 'Workspace/Settings/People/Page')->assertJsonPath('props._inertiaui_modal.component', 'Workspace/Settings/People/Invite/Page');
+    // Opened directly, the modal URL is the modal page naming People as its base, which loads beneath it (inertiaui/modal 4); fetched as a modal it is the modal page alone.
+    $direct = $this->get('/@alpha/settings/people/invitations', peopleInertia())->assertOk()->assertJsonPath('component', 'Workspace/Settings/People/Invite/Page');
     expect($direct->json('props._inertiaui_modal.baseUrl'))->toBe('/settings/people');
     $modal = $this->get('/@alpha/settings/people/invitations', [...peopleInertia(), 'X-InertiaUI-Modal' => 'x'])->assertOk()->assertJsonPath('component', 'Workspace/Settings/People/Invite/Page');
     expect(array_column($modal->json('props.roles'), 'value'))->toBe(['admin', 'viewer']);

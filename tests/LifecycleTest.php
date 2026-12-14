@@ -27,7 +27,7 @@ test('released packages and the adopted features', function () {
         expect((string) InstalledVersions::getPrettyVersion($package))->toMatch('/^v\d+\.\d+\.\d+$/', $package.' is a release, not a branch');
     }
     // The template adopts every catalog feature except the opt-in notes, finalize and deliver, in the catalog's order.
-    expect(config('kit.features'))->toBe(array_values(array_diff(Catalog::package()->featureIds(), ['notes', 'finalize', 'deliver'])));
+    expect(config('kit.features'))->toBe(array_values(array_diff(Catalog::package()->featureIds(), ['notes', 'finalize', 'deliver', 'early-access'])));
     // Nothing of the kit:add lifecycle is left: no records, no host binding.
     expect(base_path('.mod-maintenance'))->not->toBeDirectory();
     expect(base_path('app/Kit'))->not->toBeDirectory();

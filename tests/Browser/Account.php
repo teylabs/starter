@@ -29,7 +29,7 @@ it('sets two-factor authentication up with a code and shows the devices section'
         $user = ConciergeModels::user()::query()->where('email', config('concierge.local_login.account.email'))->firstOrFail();
         $user->forceFill(['password' => Hash::make('account-test-pass-1')])->save();
 
-        $page = visit('/login')->click('[data-local-login] button')->assertPathIs('/');
+        $page = visit('/login')->click('[data-local-login] button')->assertPathIs('/@local-owner');
         $page->navigate('/me/security')->assertSee('Two-factor authentication')->assertSee('Security log')->assertNoJavaScriptErrors();
         // The devices section lists this device, with no Sign out of its own.
         $page->assertMissing('[data-sessions-unsupported]')->assertCount('[data-sessions] [data-device]', 1)->assertPresent('[data-sessions] [data-this-device]')->assertMissing('[data-device-sign-out]');
@@ -86,7 +86,7 @@ it('sets two-factor authentication up with a code and shows the devices section'
         $page->assertPathIs('/me/profile')->assertSeeIn('[data-slot=page-heading]', 'Profile');
         expect($state())->toBe(['kept', 'Profile', 'Profile', '/me/profile']);
         // Leaving the section for one without a sidebar drops the sublayout and the item does not linger.
-        $page->navigate('/')->assertMissing('[data-settings-sidebar]');
+        $page->navigate('/@local-owner')->assertMissing('[data-settings-sidebar]');
         assertAccessible($page, 'the dashboard');
 
         // Password page and profile page render on the same pieces.

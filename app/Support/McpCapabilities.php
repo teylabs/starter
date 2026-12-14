@@ -6,6 +6,7 @@ use Laravel\Mcp\Server\Tool;
 use ReflectionClass;
 use RuntimeException;
 use Tey\Kit\Dashboard\ReadDashboard;
+use Tey\Kit\Features\Core\Mcp\ServedBeside;
 use Tey\Kit\Features\Core\Registry;
 use Tey\Kit\Features\Mcp\WorkspaceServer;
 use Tey\Kit\Features\Settings\Integrations\Mcp\ReadMailIdentity;
@@ -117,7 +118,8 @@ final class McpCapabilities
                 ]],
             ];
         }
-        $unmapped = array_diff(array_keys($served), array_column(self::CAPABILITIES, 3));
+        // A tool served beside the workspace tools (kit's workspaces_list) describes the connection, not a capability any UI reaches.
+        $unmapped = array_filter(array_diff(array_keys($served), array_column(self::CAPABILITIES, 3)), fn (string $class): bool => ! is_subclass_of($class, ServedBeside::class));
         if ($unmapped !== []) {
             throw new RuntimeException('MCP tools without a capability: '.implode(', ', $unmapped).'.');
         }

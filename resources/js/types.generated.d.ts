@@ -30,7 +30,7 @@ download: boolean | null,
 };
 export type ActivityEntryData = {
 id: string,
-kind: string,
+kind: 'activity' | 'group',
 headline: {
 text: string,
 } | {
@@ -106,6 +106,61 @@ reload: string[],
 label: string,
 token?: string | null,
 };
+export type CommentAttachment = {
+id: string,
+name: string,
+mime: string,
+url: string,
+size: number | null,
+thumb_url: string | null,
+thumb_pending: boolean,
+};
+export type CommentAuthor = {
+name: string,
+initials: string,
+avatar_url: string | null,
+avatar_url_2x: string | null,
+avatar_color: string | null,
+};
+export type CommentColour = {
+key: string,
+label: string,
+tone: string,
+meaning: string | null,
+};
+export type CommentComposerData = {
+submit: Tey.Kit.Features.Core.Data.Action,
+placeholder: string,
+label: string | null,
+colours: Tey.Kit.Features.Core.Data.CommentColour[],
+default_colour: string | null,
+media: {
+accept: string[],
+max_files: number,
+max_kb: number,
+hint?: string | null,
+} | null,
+fields: Record<string, string | number>,
+author: Tey.Kit.Features.Core.Data.CommentAuthor | null,
+};
+export type CommentData = {
+id: string | number,
+body: string,
+author: Tey.Kit.Features.Core.Data.CommentAuthor | null,
+created_at: string,
+version: number,
+colour: Tey.Kit.Features.Core.Data.CommentColour | null,
+attachments: Tey.Kit.Features.Core.Data.CommentAttachment[],
+subject: {
+label: string,
+url?: string | null,
+} | null,
+noun: string,
+editor: Tey.Kit.Features.Core.Data.CommentComposerData | null,
+reply: Tey.Kit.Features.Core.Data.CommentComposerData | null,
+delete: Tey.Kit.Features.Core.Data.Action | null,
+replies: Tey.Kit.Features.Core.Data.CommentData[],
+};
 export type NavGroup = {
 label: string | null,
 items: Tey.Kit.Features.Core.Data.NavItem[],
@@ -150,6 +205,7 @@ align: string | null,
 srOnlyLabel: boolean,
 sortBy: string | null,
 date: 'relative' | 'local' | 'datetime' | 'date' | 'time' | 'ymd' | null,
+href: string | null,
 };
 export type TableData = {
 rows: Array<{ id: string | number; actions?: Tey.Kit.Features.Core.Data.Action[] } & Record<string, unknown>>,
@@ -322,6 +378,37 @@ name: string | null,
 role: 'to' | 'cc',
 };
 }
+}
+export namespace EarlyAccess {
+export type EarlyAccessFieldData = {
+key: string,
+label: string,
+type: 'text' | 'email' | 'textarea' | 'select' | 'phone',
+required: boolean,
+options: {
+value: string,
+label: string,
+}[],
+max: number,
+placeholder: string | null,
+autocomplete: string | null,
+};
+export type EarlyAccessFormView = {
+action: string,
+fields: Tey.Kit.Features.EarlyAccess.EarlyAccessFieldData[],
+siteKey: string,
+turnstileAction: string,
+updates: {
+label: string,
+description: string | null,
+},
+submit: string,
+thanks: {
+heading: string,
+body: string,
+},
+sent: boolean,
+};
 }
 export namespace Finalize {
 export namespace Data {
@@ -542,6 +629,7 @@ readonly kind: 'task' | 'feed' | 'status' | 'setup',
 readonly region: 'main' | 'aside',
 readonly span: Tey.Kit.Features.SessionUi.Dashboard.WidgetSpanData,
 readonly headless: boolean,
+readonly lead: boolean,
 readonly state: string,
 readonly empty: Tey.Kit.Features.SessionUi.Dashboard.WidgetEmptyData | null,
 readonly error: Tey.Kit.Features.SessionUi.Dashboard.WidgetErrorData | null,
@@ -563,6 +651,7 @@ readonly kind: 'task' | 'feed' | 'status' | 'setup',
 readonly region: 'main' | 'aside',
 readonly span: Tey.Kit.Features.SessionUi.Dashboard.WidgetSpanData,
 readonly headless: boolean,
+readonly lead: boolean,
 readonly state: string,
 readonly empty: Tey.Kit.Features.SessionUi.Dashboard.WidgetEmptyData | null,
 readonly error: Tey.Kit.Features.SessionUi.Dashboard.WidgetErrorData | null,
@@ -579,6 +668,7 @@ readonly kind: 'task' | 'feed' | 'status' | 'setup',
 readonly region: 'main' | 'aside',
 readonly span: Tey.Kit.Features.SessionUi.Dashboard.WidgetSpanData,
 readonly headless: boolean,
+readonly lead: boolean,
 readonly state: string,
 readonly empty: Tey.Kit.Features.SessionUi.Dashboard.WidgetEmptyData | null,
 readonly error: Tey.Kit.Features.SessionUi.Dashboard.WidgetErrorData | null,
@@ -594,6 +684,7 @@ readonly kind: 'task' | 'feed' | 'status' | 'setup',
 readonly region: 'main' | 'aside',
 readonly span: Tey.Kit.Features.SessionUi.Dashboard.WidgetSpanData,
 readonly headless: boolean,
+readonly lead: boolean,
 readonly state: string,
 readonly empty: Tey.Kit.Features.SessionUi.Dashboard.WidgetEmptyData | null,
 readonly error: Tey.Kit.Features.SessionUi.Dashboard.WidgetErrorData | null,
@@ -610,13 +701,27 @@ readonly kind: 'task' | 'feed' | 'status' | 'setup',
 readonly region: 'main' | 'aside',
 readonly span: Tey.Kit.Features.SessionUi.Dashboard.WidgetSpanData,
 readonly headless: boolean,
+readonly lead: boolean,
 readonly state: string,
 readonly empty: Tey.Kit.Features.SessionUi.Dashboard.WidgetEmptyData | null,
 readonly error: Tey.Kit.Features.SessionUi.Dashboard.WidgetErrorData | null,
 readonly actions: Tey.Kit.Features.Core.Data.Action[],
 readonly seeAll: Tey.Kit.Features.Core.Data.SeeAll | null,
 readonly sortBy: Tey.Kit.Features.SessionUi.Dashboard.WidgetSortData | null,
-readonly checklist: Tey.Kit.Features.Core.Data.ChecklistItem[],
+readonly banner: {
+mode: 'progress' | 'alert',
+done: number,
+total: number,
+next: string | null,
+continue_url: string,
+alert: {
+label: string,
+detail: string | null,
+url: string,
+fix: Tey.Kit.Features.Core.Data.Action | null,
+} | null,
+dismiss_url: string,
+} | null,
 };
 export type Widget = object;
 export type WidgetEmptyData = {
@@ -652,6 +757,7 @@ readonly kind: 'task' | 'feed' | 'status' | 'setup',
 readonly region: 'main' | 'aside',
 readonly span: Tey.Kit.Features.SessionUi.Dashboard.WidgetSpanData,
 readonly headless: boolean,
+readonly lead: boolean,
 readonly state: string,
 readonly empty: Tey.Kit.Features.SessionUi.Dashboard.WidgetEmptyData | null,
 readonly error: Tey.Kit.Features.SessionUi.Dashboard.WidgetErrorData | null,
@@ -833,6 +939,11 @@ readonly invitations: Array<any>,
 readonly explanation: string,
 readonly create: Tey.Kit.Features.Core.Data.Action | null,
 readonly account: Tey.Kit.Features.Core.Data.Action,
+};
+export type NotificationPreferencesViewModel = {
+readonly title: string,
+readonly layout: Tey.Kit.Features.Core.Data.PageLayout,
+readonly digests: string | null,
 };
 export type PasswordViewModel = {
 readonly title: string,
@@ -1062,6 +1173,7 @@ platform_address: string,
 fixed_reply_to: string | null,
 effective_from: string,
 version: number,
+guide: { zone: string; host: { key: string; label: string; help_url: string | null; steps: string[] }; records: { type: string; host: string; value: string; priority: number | null; ttl: string | null; status: 'pending' | 'verified' | 'failed'; optional: boolean }[] } | null,
 };
 export type SettingsView = {
 workspace_id: number,
@@ -1076,6 +1188,17 @@ clock: 'auto' | '12h' | '24h' | null,
 };
 }
 export namespace Setup {
+export type SettingFix = {
+key: string,
+detail: string,
+state: 'ok' | 'info' | 'warning' | 'failing' | 'missing' | 'held' | 'overridden' | 'manual' | 'na',
+level: 'blocker' | 'suggestion',
+dismissible: boolean,
+fix: Tey.Kit.Features.Core.Data.Action | null,
+link: Tey.Kit.Features.Core.Data.Action | null,
+who: string | null,
+dismiss: Tey.Kit.Features.Core.Data.Action | null,
+};
 export type SetupRow = {
 key: string,
 group: string,
@@ -1085,6 +1208,7 @@ detail: string,
 fix: string | null,
 link: { label: string; url: string } | null,
 action: Tey.Kit.Features.Core.Data.Action | null,
+fixAction: Tey.Kit.Features.Core.Data.Action | null,
 };
 }
 export namespace ViewModels {
@@ -1137,6 +1261,7 @@ url: string | null,
 settings: Tey.Kit.Features.Core.Data.Action | null,
 all: Tey.Kit.Features.Core.Data.Action | null,
 leave: Tey.Kit.Features.Core.Data.Action | null,
+create: Tey.Kit.Features.Core.Data.Action | null,
 } | null,
 switcher: {
 current: {

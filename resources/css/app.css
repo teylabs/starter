@@ -1,5 +1,8 @@
 /* The Tailwind setup of Laravel's Vue starter kit (MIT, see resources/js/components/ui/LICENSE.md). */
 @import 'tailwindcss';
+/* inertiaui/modal v4's theme (it scans its own markup) and its shadcn tokens. */
+@import '@inertiaui/modal-vue/theme.css';
+@import '@inertiaui/modal-vue/shadcn.css';
 
 @import 'tw-animate-css';
 /* The kit's own base styles and theme: the pointer cursor (with an opt-out), the semantic colour tokens (--background, --card, --border, --input and the rest, light and
@@ -11,8 +14,6 @@
 @source '../views';
 /* The kit's shared components load from the package; Tailwind skips the git-ignored vendor/ unless it is named (tey/kit docs/kit-components.md). */
 @source '../../vendor/tey/kit/resources/js/components/Kit';
-/* inertiaui/modal's own markup (its backdrop, panel and positioning classes) lives in its package. */
-@source '../../node_modules/@inertiaui/modal-vue/src';
 @source '../../node_modules/@inertiaui/notifications-vue/dist';
 
 @custom-variant dark (&:is(.dark *));

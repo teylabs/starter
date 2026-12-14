@@ -23,7 +23,7 @@ it('shows the account notice as a polite, readable, undismissable alert', functi
 
         // The dashboard's people list loads after the page (a partial reload). Leaving before it lands lets that request reach the session after the
         // notice is flashed and spend it, so the notice page renders without it: wait for the list first.
-        $page = visit('/login')->click('[data-local-login] button')->assertPathIs('/')
+        $page = visit('/login')->click('[data-local-login] button')->assertPathIs('/@local-owner')
             ->assertSeeIn('[data-widget="kit.people"] [data-scroll-list="dashboard_people"]', 'Local owner');
         $page->navigate('/_flash-notice')->assertPathIs('/me/password')
             ->assertPresent('[data-account-notice][data-slot="alert"][data-variant="info"][data-tier="pale"][role="status"]')

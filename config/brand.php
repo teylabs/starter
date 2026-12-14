@@ -30,8 +30,8 @@ return [
     // 'support_email' => 'support@example.com',
     // 'privacy_email' => 'privacy@example.com',
     // 'mail_from_address' => 'updates@example.com',
-    // 'legal_name' => 'Example Company',
-    // 'postal_address' => '1 Example Street, Example City',
+    'legal_name' => 'Tey Labs Inc.',
+    'postal_address' => '42 Carden St, Guelph, ON N1H 3A2, Canada',
     // 'terms_url' => '/terms',
     // 'privacy_url' => '/privacy',
 

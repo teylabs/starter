@@ -65,15 +65,15 @@ test('each section has its own page in both url forms', function () {
 
     // Settings is one link in the nav, to the landing page; the sections are not.
     $this->get('/settings/general', settingsLandingInertia())->assertJsonPath('props.shell.navigation.'.(notesAdopted() ? 2 : 1), ['label' => 'Settings', 'url' => '/settings', 'current' => true, 'group' => 'workspace'])
-        ->assertJsonPath('props.layout.breadcrumbs', [['label' => 'Product name', 'url' => '/', 'current' => false, 'home' => true, 'title' => null], ['label' => 'Settings', 'url' => '/settings', 'current' => false, 'home' => false, 'title' => null], ['label' => 'General', 'url' => '/settings/general', 'current' => true, 'home' => false, 'title' => null]]);
-    $this->get('/@alpha/settings', settingsLandingInertia())->assertJsonPath('props.shell.navigation.'.(notesAdopted() ? 2 : 1).'.current', true)->assertJsonPath('props.layout.breadcrumbs', [['label' => 'Product name', 'url' => '/', 'current' => false, 'home' => true, 'title' => null], ['label' => 'Settings', 'url' => '/settings', 'current' => true, 'home' => false, 'title' => null]]);
+        ->assertJsonPath('props.layout.breadcrumbs', [['label' => 'Product name', 'url' => '/@alpha', 'current' => false, 'home' => true, 'title' => null], ['label' => 'Settings', 'url' => '/settings', 'current' => false, 'home' => false, 'title' => null], ['label' => 'General', 'url' => '/settings/general', 'current' => true, 'home' => false, 'title' => null]]);
+    $this->get('/@alpha/settings', settingsLandingInertia())->assertJsonPath('props.shell.navigation.'.(notesAdopted() ? 2 : 1).'.current', true)->assertJsonPath('props.layout.breadcrumbs', [['label' => 'Product name', 'url' => '/@alpha', 'current' => false, 'home' => true, 'title' => null], ['label' => 'Settings', 'url' => '/settings', 'current' => true, 'home' => false, 'title' => null]]);
 });
 test('the personal landing page lists the personal sections', function () {
     require dirname(__DIR__).'/database/fixture.php';
     settingsLandingSignIn(1);
     $this->get('/me', settingsLandingInertia())->assertOk()->assertJsonPath('component', 'Workspace/Sections/Index/Page')
         ->assertJsonPath('props.groups', [['label' => 'Account', 'sections' => [['key' => 'profile', 'label' => 'Profile', 'description' => 'Your name, email address and photo.', 'icon' => 'user', 'keywords' => ['name', 'email', 'avatar', 'photo', 'account'], 'badge' => null, 'url' => '/me/profile'], ['key' => 'password', 'label' => 'Password', 'description' => 'Change your password.', 'icon' => 'key-round', 'keywords' => ['change', 'reset', 'login', 'sign in'], 'badge' => null, 'url' => '/me/password'], ['key' => 'security', 'label' => 'Security', 'description' => 'Two-factor authentication, signed-in devices and your security log.', 'icon' => 'shield-check', 'keywords' => ['2fa', 'mfa', 'two-factor', 'sessions', 'devices', 'passkey', 'log'], 'badge' => null, 'url' => '/me/security'], ['key' => 'workspaces', 'label' => 'Workspaces', 'description' => 'The workspaces you belong to.', 'icon' => 'building-2', 'keywords' => ['switch', 'leave', 'teams', 'organisations'], 'badge' => null, 'url' => '/me/workspaces']]]])
-        ->assertJsonPath('props.layout.breadcrumbs', [['label' => 'Product name', 'url' => '/', 'current' => false, 'home' => true, 'title' => null], ['label' => 'Account', 'url' => '/me', 'current' => true, 'home' => false, 'title' => null]]);
+        ->assertJsonPath('props.layout.breadcrumbs', [['label' => 'Product name', 'url' => '/@alpha', 'current' => false, 'home' => true, 'title' => null], ['label' => 'Account', 'url' => '/me', 'current' => true, 'home' => false, 'title' => null]]);
     $this->getJson('/me')->assertOk()->assertJsonPath('sections.3.key', 'workspaces');
     $this->postJson('/logout')->assertNoContent();
     $this->get('/me')->assertRedirect('/login');
@@ -83,7 +83,7 @@ test('the settings dropdown is gone', function () {
     settingsLandingSignIn(1);
 
     // The shell carries no settings menu and the nav no settings slot.
-    $this->get('/', settingsLandingInertia())->assertOk()->assertJsonMissingPath('props.layout.settings');
+    $this->get('/@alpha', settingsLandingInertia())->assertOk()->assertJsonMissingPath('props.layout.settings');
     $this->assertFileDoesNotExist(base_path('resources/js/pages/Workspace/Partials/SettingsMenu.vue'));
     foreach (['Layout.vue', 'Partials/ShellDrawer.vue', 'Partials/PrimaryNav.vue'] as $file) {
         $this->assertStringNotContainsString('SettingsMenu', file_get_contents(base_path('resources/js/pages/Workspace/'.$file)), $file);
@@ -105,7 +105,7 @@ test('a section page carries the sidebar with the current section marked', funct
         expect($nav[0]['items'][0]['icon'])->toBe('sliders-horizontal');
     }
     $this->get('/settings', settingsLandingInertia())->assertJsonPath('props.layout.navigation', []);
-    $this->get('/', settingsLandingInertia())->assertJsonPath('props.layout.navigation', []);
+    $this->get('/@alpha', settingsLandingInertia())->assertJsonPath('props.layout.navigation', []);
 
     // A viewer's navigation lists only what the viewer may open.
     app(Registry::class)->settingsSection('workspace', 'owner-only', 'Owner only', 'Needs write access.', 'settings.write', 'Workspace', 30);

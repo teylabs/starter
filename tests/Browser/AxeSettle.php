@@ -19,7 +19,7 @@ it('scans the rendered page right after a full load', function (): void {
         expect(app(Kernel::class)->call('migrate', ['--force' => true]))->toBe(0);
         expect(app(Kernel::class)->call('starter:first-owner', ['--no-interaction' => true]))->toBe(0);
 
-        $page = visit('/login')->click('[data-local-login] button')->assertPathIs('/');
+        $page = visit('/login')->click('[data-local-login] button')->assertPathIs('/@local-owner');
         // axeScan is assertAccessible's scan; the verdict on the pages' other findings is not this test's.
         $found = [];
         for ($round = 0; $round < 4; $round++) {

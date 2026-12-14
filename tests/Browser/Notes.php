@@ -20,7 +20,7 @@ it('writes, edits and deletes a note on the wall', function (): void {
         expect(app(Kernel::class)->call('migrate', ['--force' => true]))->toBe(0);
         expect(app(Kernel::class)->call('starter:first-owner', ['--no-interaction' => true]))->toBe(0);
 
-        $page = visit('/login')->click('[data-local-login] button')->assertPathIs('/');
+        $page = visit('/login')->click('[data-local-login] button')->assertPathIs('/@local-owner');
         $page->navigate('/notes')->assertPresent('[data-note-composer]')->assertSee('No notes yet')->assertNoJavaScriptErrors();
         assertAccessible($page, 'the empty notes wall');
         $page->fill('note-body', 'Call the venue about Friday')->click('[data-note-composer] [data-action="save"]');
@@ -39,7 +39,7 @@ it('writes, edits and deletes a note on the wall', function (): void {
         $page->screenshot(filename: 'notes-wall');
 
         // The dashboard's notes card has it.
-        $page->navigate('/')->assertSeeIn('[data-widget="notes.recent"]', 'Call the venue about Saturday');
+        $page->navigate('/@local-owner')->assertSeeIn('[data-widget="notes.recent"]', 'Call the venue about Saturday');
         assertAccessible($page, 'the dashboard with a note');
         $page->screenshot(filename: 'notes-widget');
 

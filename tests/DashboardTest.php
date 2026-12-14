@@ -42,11 +42,11 @@ test('session dashboard', function () {
     $people = $this->get('/@alpha', [...$inertia, 'X-Inertia-Partial-Component' => 'Workspace/Dashboard/Page', 'X-Inertia-Partial-Data' => 'dashboard_people'])->assertOk();
     expect(array_column($people->json('props.dashboard_people.data'), 'title'))->toBe(['Alpha', 'Viewer']);
 
-    // A viewer does not see the activity widget, which needs members.manage, nor the setup card; another workspace's dashboard is not theirs.
+    // A viewer does not see the activity widget, which needs members.manage; the setup banner needs only dashboard.read (kit 0.80). Another workspace's dashboard is not theirs.
     $this->postJson('/logout')->assertNoContent();
     $signIn(3);
     $viewer = $this->get('/@alpha', $inertia)->assertOk();
-    expect(array_column($viewer->json('props.widgets'), 'key'))->toBe(['kit.you', 'kit.people', ...(notesAdopted() ? ['notes.recent'] : [])]);
+    expect(array_column($viewer->json('props.widgets'), 'key'))->toBe(['kit.you', 'kit.people', ...(notesAdopted() ? ['notes.recent'] : []), 'kit.setup']);
     $viewer->assertJsonPath('props.widgets.0.person.role', 'Viewer')->assertJsonPath('props.widgets.1.actions', []);
     $this->get('/@beta', $inertia)->assertNotFound();
 

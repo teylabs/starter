@@ -67,7 +67,7 @@ test('delegated settings', function () {
     $this->withToken('invalid');
     mcpTransportRpc($connection, 'tools/list')->assertUnauthorized();
     $this->withToken($bearer);
-    mcpTransportRpc($connection, 'initialize', ['protocolVersion' => '2025-11-25', 'capabilities' => new stdClass, 'clientInfo' => ['name' => 'Synthetic client', 'version' => '1']])->assertOk()->assertJsonPath('result.serverInfo.name', 'Workspace operations');
+    mcpTransportRpc($connection, 'initialize', ['protocolVersion' => '2025-11-25', 'capabilities' => new stdClass, 'clientInfo' => ['name' => 'Synthetic client', 'version' => '1']])->assertOk()->assertJsonPath('result.serverInfo.name', config('app.name'));
     // kit 0.7+: a narrow connection lists only the tools its scopes cover: the settings reads and the update.
     mcpTransportRpc($connection, 'tools/list')->assertOk()->assertJsonCount(4, 'result.tools');
     // A connection granted settings only stays narrow: the dashboard read tool needs dashboard.read (or acts-as-me).
@@ -153,9 +153,9 @@ test('delegated settings', function () {
     $this->withToken($newBearer);
     mcpTransportRpc($newConnection, 'tools/call', ['name' => 'workspace_settings_read', 'arguments' => new stdClass])->assertOk()->assertJsonPath('result.structuredContent.display_name', 'MCP Alpha');
     mcpTransportRpc($newConnection, 'tools/call', ['name' => 'workspace_settings_update', 'arguments' => $data])->assertOk()->assertJsonPath('result.isError', true)->assertJsonPath('result.content.0.text', 'connection_denied');
-    // The dashboard over MCP: the widgets this connection's grant covers (dashboard.read, and notes.read for the notes card), not the activity widget behind members.manage; extra arguments are refused.
+    // The dashboard over MCP: the widgets this connection's grant covers (dashboard.read, which also shows the setup banner, and notes.read for the notes card), not the activity widget behind members.manage; extra arguments are refused.
     $dashboard = mcpTransportRpc($newConnection, 'tools/call', ['name' => 'workspace_dashboard', 'arguments' => new stdClass])->assertOk()->assertJsonPath('result.structuredContent.workspace.id', 1);
-    self::assertSame($notes ? ['kit.you', 'kit.people', 'notes.recent'] : ['kit.you', 'kit.people'], array_column($dashboard->json('result.structuredContent.widgets'), 'key'));
+    self::assertSame($notes ? ['kit.you', 'kit.people', 'notes.recent', 'kit.setup'] : ['kit.you', 'kit.people', 'kit.setup'], array_column($dashboard->json('result.structuredContent.widgets'), 'key'));
     mcpTransportRpc($newConnection, 'tools/call', ['name' => 'workspace_dashboard', 'arguments' => ['workspace_id' => 2]])->assertOk()->assertJsonPath('result.isError', true)->assertJsonPath('result.content.0.text', 'unknown_arguments');
     if ($notes) {
         // Notes over MCP: the same operations as the pages. A write replays on its intent key, a stale version is refused, and a delete asks for confirmation first.

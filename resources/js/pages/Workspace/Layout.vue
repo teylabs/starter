@@ -2,7 +2,7 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ArrowLeft } from '@lucide/vue';
 import { UserMenu, WorkspaceSwitcher } from '@kit/shell';
-import { Breadcrumbs, PasskeyOffer, Toaster } from '@kit/ui';
+import { Breadcrumbs, NotificationCentre, PasskeyOffer, ShellNotices, Toaster } from '@kit/ui';
 import { computed, onBeforeUnmount, onMounted, provide, ref, useSlots, watch } from 'vue';
 import GlobalSearch from './Partials/GlobalSearch.vue';
 import PrimaryNav from './Partials/PrimaryNav.vue';
@@ -78,7 +78,7 @@ onMounted(() => {
     rootObserver.observe(document.documentElement, { attributes: true });
 });
 onBeforeUnmount(() => rootObserver?.disconnect());
-// The pinned top stack's height (the environment edge, the bar and the trail bar), published on the root as `--shell-top` so a page's sticky element sits
+// The pinned top stack's height (the environment edge, the bar, any notices and the trail bar), published on the root as `--shell-top` so a page's sticky element sits
 // flush under it (`sticky top-(--shell-top)`) and kit.css keeps scroll targets out from under it. One ResizeObserver, owned here: it follows the trail bar
 // coming and going, the bar growing at a narrow width and a theme changing the mark. Written in whole pixels and only on a change; 0px with nothing pinned.
 const top = ref<HTMLElement | null>(null);
@@ -115,42 +115,46 @@ onBeforeUnmount(() => {
 <template>
     <Head v-if="ssr && props.documentTitle" :title="page.props.layout?.documentTitle" />
     <FocusShell v-if="focus" :shell="focus" :toaster="props.toaster"><slot /></FocusShell>
-    <div v-else :class="['flex flex-col bg-[var(--shell-ground,var(--color-background))] text-foreground', props.fill ? 'h-svh overflow-hidden' : 'min-h-svh']" :data-shell-fill="props.fill || undefined">
-        <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:ring-2 focus:ring-ring">Skip to content</a>
-        <div v-if="app.user || props.guestHeader" class="sticky top-0 z-(--z-header)" ref="top" data-shell-top>
+    <div v-else :class="['flex flex-col bg-[var(--shell-ground,var(--color-background))] text-foreground', props.fill ? 'h-svh overflow-hidden print:h-auto print:overflow-visible' : 'min-h-svh print:min-h-0']" :data-shell-fill="props.fill || undefined">
+        <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:ring-2 focus:ring-ring print:hidden">Skip to content</a>
+        <div v-if="app.user || props.guestHeader" class="sticky top-0 z-(--z-header) print:hidden" ref="top" data-shell-top>
             <!-- Outside production (the server decides; null there): a 2px edge in the environment's colour, with its name for a screen reader. It takes no space beyond its 2px. -->
             <div v-if="page.props.environment" class="h-0.5 w-full bg-(--kit-environment)" :style="{ '--kit-environment': page.props.environment.colour }" data-environment-edge><span class="sr-only">{{ page.props.environment.label }} environment</span></div>
             <header ref="bar" :class="['border-b border-shell-bar-border bg-shell-bar text-shell-bar-foreground [--avatar-ring:var(--shell-bar,var(--background))]', barBlur && 'backdrop-blur-(--shell-bar-blur)']" :data-shell-bar-blur="barBlur || undefined" data-shell-bar>
                 <div :class="['mx-auto flex h-16 min-w-0 items-center gap-2 px-4 sm:px-6 lg:px-8', props.widthClass]">
                     <!-- The product lockup (Partials/Wordmark, shared with the GuestShell); the mark slot replaces its symbol. -->
                     <Wordmark :product="app.product" :label="props.wordmarkLabel"><template v-if="$slots.mark" #default><slot name="mark" /></template></Wordmark>
-                    <!-- With no workspace there is nothing to switch: the product's name stands where the switcher would, with no caret (the server decides: no workspace and no switcher). With the lockup in the bar it already shows the name, so this stays for assistive tech and the data-shell-product-name contract. -->
-                    <span v-if="!app.workspace && !app.switcher" :class="app.product.lockup ? 'sr-only' : 'min-w-0 flex-1 truncate text-sm font-medium lg:flex-none'" data-shell-product-name>{{ app.product.name }}</span>
+                    <!-- With no workspace there is nothing to switch: the product's name stands where the switcher would, with no caret (the server decides: no workspace and no switcher). With the lockup in the bar, or no logomark (the Wordmark then shows the name), it already shows the name, so this stays for assistive tech and the data-shell-product-name contract. -->
+                    <span v-if="!app.workspace && !app.switcher" :class="app.product.lockup || (!app.product.logomark && !app.product.logomark_bar && !$slots.mark) ? 'sr-only' : 'min-w-0 flex-1 truncate text-sm font-medium lg:flex-none'" data-shell-product-name>{{ app.product.name }}</span>
                     <!-- The workspace switcher is always there: with one workspace its menu is just Workspace settings (when the server sends it), with two or more it lists them too. -->
-                    <!-- The `workspace-switcher` slot replaces it; its props are the switcher's own, plus the bar's sizing `class`. -->
+                    <!-- The `workspace-switcher` slot replaces it; its props are the switcher's own, plus the bar's sizing `class`. From lg the name has priority: it gives way
+                         last, after search has shrunk and the pages have gone into More, and then only down to min-w-24; a name wider than max-w-72 ellipsizes, its full name in `title`. -->
                     <template v-if="app.workspace || app.switcher">
-                        <slot name="workspace-switcher" :workspace="app.workspace" :switcher="app.switcher" :account="app.account" :class="['flex-1 lg:max-w-72', $slots.bar ? 'min-w-24 lg:flex-none' : 'min-w-0 lg:min-w-24 lg:flex-[0_10000000_auto]']">
-                            <WorkspaceSwitcher :workspace="app.workspace" :switcher="app.switcher" :account="app.account" :class="['flex-1 lg:max-w-72', $slots.bar ? 'min-w-24 lg:flex-none' : 'min-w-0 lg:min-w-24 lg:flex-[0_10000000_auto]']" />
+                        <slot name="workspace-switcher" :workspace="app.workspace" :switcher="app.switcher" :account="app.account" :class="['flex-1 lg:max-w-72', $slots.bar ? 'min-w-24' : 'min-w-0 lg:min-w-24', 'lg:flex-[0_1_auto]']">
+                            <WorkspaceSwitcher :workspace="app.workspace" :switcher="app.switcher" :account="app.account" :class="['flex-1 lg:max-w-72', $slots.bar ? 'min-w-24' : 'min-w-0 lg:min-w-24', 'lg:flex-[0_1_auto]']" />
                         </slot>
                     </template>
                     <!-- The nav slot replaces PrimaryNav at every width (an app's own module switcher): one live copy, and the drawer then lists no pages. -->
                     <div v-if="$slots.nav" class="ml-3 flex min-w-0 shrink items-center" data-shell-nav-slot>
                         <slot name="nav" :navigation="app.navigation" :label="app.workspace?.name ?? app.product.name" />
                     </div>
-                    <div v-else class="ml-3 hidden min-w-0 flex-1 items-center lg:flex" data-shell-nav-room>
-                        <!-- The pages' room asks for their width (PrimaryNav sets its flex-basis); search, which shrinks ten thousand times as readily, gives way first. -->
+                    <div v-else class="ml-3 hidden min-w-0 flex-1 items-center lg:flex lg:shrink-[1000000]" data-shell-nav-room>
+                        <!-- The pages' room asks for their width (PrimaryNav sets its flex-basis and, as its floor, the current page and More); search, which shrinks ten
+                             thousand times as readily, gives way first, then the room, a million times as readily as the switcher, which gives way last. -->
                         <PrimaryNav :navigation="app.navigation" :label="app.workspace?.name ?? app.product.name" />
                     </div>
                     <!-- The bar slot: one live copy at every width, so its state, focus and listeners survive crossing lg. It may shrink; the controls after it do not.
                          It gives way to the pages down to its minimum (PrimaryNav), and its content narrows inside it rather than spilling (max-w-full two levels down). -->
-                    <div v-if="$slots.bar" class="ml-auto flex min-w-0 items-center gap-2 *:min-w-0 *:max-w-full *:*:max-w-full lg:shrink-[10000] lg:min-w-[var(--shell-bar-gives-floor,0px)]" data-shell-bar-gives data-shell-bar-slot>
+                    <div v-if="$slots.bar" class="ml-auto flex min-w-0 items-center gap-2 *:min-w-0 *:max-w-full *:*:max-w-full lg:shrink-[10000000000] lg:min-w-[var(--shell-bar-gives-floor,0px)]" data-shell-bar-gives data-shell-bar-slot>
                         <slot name="bar" />
                     </div>
                     <!-- Global search: only when the server sends it (the viewer may search this workspace). -->
-                    <div v-if="app.search" :class="['flex min-w-0 items-center *:min-w-0 *:max-w-full *:*:max-w-full lg:shrink-[10000] lg:min-w-[var(--shell-bar-gives-floor,0px)]', $slots.bar ? '' : 'ml-auto']" data-shell-bar-gives data-shell-search>
+                    <div v-if="app.search" :class="['flex min-w-0 items-center *:min-w-0 *:max-w-full *:*:max-w-full lg:shrink-[10000000000] lg:min-w-[var(--shell-bar-gives-floor,0px)]', $slots.bar ? '' : 'ml-auto']" data-shell-bar-gives data-shell-search>
                         <GlobalSearch :search="app.search" />
                     </div>
                     <div :class="['flex shrink-0 items-center gap-2', $slots.bar || app.search ? '' : 'ml-auto']" data-shell-actions>
+                        <!-- The notification centre's bell (kit.notification_centre.enabled): in the bar at every width, never in the drawer. Off, or for a guest, it renders nothing. -->
+                        <NotificationCentre v-if="app.user" />
                         <div :class="['items-center gap-2', drawer ? 'hidden lg:flex' : 'flex']">
                             <slot name="actions" />
                             <!-- The `user-menu` slot replaces it, with the menu's own props. -->
@@ -175,6 +179,8 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
             </header>
+            <!-- Every mounted ShellNotice (test mode, a support session), one strip each under the bar and above the trail: pinned, inside --shell-top, and counted by the toasts. -->
+            <ShellNotices />
             <!-- The trail as a bar, unless the page has a "Back to <parent>" strip, which replaces the trail. -->
             <div v-if="props.breadcrumbs === 'bar' && app.user && page.props.layout?.breadcrumbs?.some((crumb) => !crumb.home) && (!page.props.layout?.navigationHeader || page.props.layout.navigationHeader.trail)" ref="subbar" :class="['border-b border-shell-subbar-border bg-shell-subbar text-foreground', subbarBlur && 'backdrop-blur-(--shell-subbar-blur)']" :data-shell-subbar-blur="subbarBlur || undefined" data-shell-breadcrumbs>
                 <div :class="['mx-auto flex h-10 min-w-0 items-center px-4 sm:px-6 lg:px-8', props.widthClass]">
@@ -183,7 +189,7 @@ onBeforeUnmount(() => {
             </div>
         </div>
         <!-- `subNav="strip"`: the active module's pages as a strip under the header that scrolls with the page, in the subbar's tones and the content measure. By default <Page> draws them as tabs. -->
-        <div v-if="props.subNav === 'strip' && app.user && app.subNavigation?.items.length" class="border-b border-shell-subbar-border bg-shell-subbar text-foreground">
+        <div v-if="props.subNav === 'strip' && app.user && app.subNavigation?.items.length" class="print:hidden border-b border-shell-subbar-border bg-shell-subbar text-foreground" data-shell-strip>
             <div :class="['mx-auto min-w-0 px-4 sm:px-6 lg:px-8', props.widthClass]">
                 <SubNav :label="app.subNavigation.label" :items="app.subNavigation.items" />
                 <!-- A nested module's pages (a section's module): a second strip under the first, while one of them is current. -->
@@ -191,20 +197,21 @@ onBeforeUnmount(() => {
             </div>
         </div>
         <!-- A nested page's way up one level (the page's `layout.navigationHeader`: a breakout page or an account page): a strip under the header that scrolls with the page, in place of the trail (or under it, when the breakout keeps its trail: `trail`), tinted from --shell-band. A labelled nav, so its link sits in a landmark. -->
-        <nav v-if="page.props.layout?.navigationHeader" aria-label="Back" class="border-b border-shell-band-border bg-shell-band text-shell-band-foreground" data-navigation-header>
+        <nav v-if="page.props.layout?.navigationHeader" aria-label="Back" class="print:hidden border-b border-shell-band-border bg-shell-band text-shell-band-foreground" data-navigation-header>
             <div :class="['mx-auto flex min-h-11 min-w-0 items-center px-4 sm:px-6 lg:px-8', props.widthClass]">
                 <Link :href="page.props.layout.navigationHeader.url" class="inline-flex min-h-9 min-w-0 items-center gap-2 rounded-md text-sm font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><ArrowLeft class="size-4 shrink-0" aria-hidden="true" /><span class="min-w-0 truncate">{{ page.props.layout.navigationHeader.label }}</span></Link>
             </div>
         </nav>
-        <main id="main" :class="props.fill ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'flex-1'">
-            <div :class="props.fill ? ['mx-auto flex min-h-0 w-full flex-1 flex-col gap-6', props.widthClass] : ['mx-auto flex w-full flex-col gap-6 px-4 pt-4 pb-8 sm:px-6 sm:pt-5 sm:pb-10 lg:px-8', props.widthClass]" data-shell-content>
+        <main id="main" :class="props.fill ? 'flex min-h-0 flex-1 flex-col overflow-hidden print:overflow-visible' : 'flex-1'">
+            <div :class="props.fill ? ['mx-auto flex min-h-0 w-full flex-1 flex-col gap-6 print:max-w-none', props.widthClass] : ['mx-auto flex w-full flex-col gap-6 px-4 pt-4 pb-8 sm:px-6 sm:pt-5 sm:pb-10 lg:px-8 print:max-w-none print:p-0', props.widthClass]" data-shell-content>
                 <!-- After an invited sign-up, where the app has passkeys: "Add a passkey for next time" (session-ui's PasskeyOffer). -->
                 <!-- The content column gaps the offer and the page (gap-6): neither carries a margin. -->
                 <PasskeyOffer />
                 <slot />
             </div>
         </main>
-        <slot name="footer" />
+        <!-- The shell's chrome (header, trail, strips, footer) does not print: the page prints alone, full width. -->
+        <div v-if="$slots.footer" class="contents print:hidden"><slot name="footer" /></div>
         <!-- The one toast renderer: it shows what the server flashed, where kit.toasts.position puts it. `toaster` false: the host's own root shell mounts it. -->
         <Toaster v-if="props.toaster" />
     </div>

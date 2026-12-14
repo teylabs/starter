@@ -34,7 +34,7 @@ test('the mark is app name and a logomark never the workspace name', function ()
     $inertia = markSignIn(1);
     $workspace = Workspace::findOrFail(1)->name;
     $this->assertNotSame('Platform Name', $workspace);
-    $this->get('/', $inertia)->assertOk()
+    $this->get('/@alpha', $inertia)->assertOk()
         ->assertJsonPath('props.shell.product.name', 'Platform Name')->assertJsonPath('props.shell.product.logomark', '/logomark.svg')
         ->assertJsonPath('props.shell.workspace.name', $workspace)->assertJsonCount(1, 'props.shell.switcher.choices');
 
@@ -56,9 +56,9 @@ test('the shell always names the workspace and always has the switcher', functio
     $workspace = Workspace::findOrFail(1)->name;
 
     // One workspace: its name, its link and a settings action the viewer may use (the owner), and the switcher with its one workspace.
-    $one = $this->get('/', $inertia)->assertOk()->json('props.shell');
+    $one = $this->get('/@alpha', $inertia)->assertOk()->json('props.shell');
     expect(array_column($one['switcher']['choices'], 'id'))->toBe([1], 'the switcher is always there, with one workspace too');
-    expect([$one['workspace']['id'], $one['workspace']['name'], $one['workspace']['url']])->toBe([1, $workspace, '/']);
+    expect([$one['workspace']['id'], $one['workspace']['name'], $one['workspace']['url']])->toBe([1, $workspace, '/@alpha']);
     expect([$one['workspace']['settings']['label'], $one['workspace']['settings']['method']])->toBe(['Workspace settings', 'get']);
     expect($one['workspace']['settings']['url'])->toEndWith('/settings');
     expect([$one['workspace']['all']['label'], $one['workspace']['all']['url']])->toBe(['All workspaces', '/me/workspaces'], 'the chooser link is the server\'s, with one workspace too');
@@ -76,5 +76,5 @@ test('the shell always names the workspace and always has the switcher', functio
     $this->defaultCookies = [];
     Auth::forgetGuards();
     $viewer = markSignIn(3);
-    expect([$this->get('/', $viewer)->assertOk()->json('props.shell.workspace.settings.label'), $this->get('/', $viewer)->json('props.shell.workspace.settings.disabled')])->toBe(['Workspace settings', false]);
+    expect([$this->get('/@alpha', $viewer)->assertOk()->json('props.shell.workspace.settings.label'), $this->get('/@alpha', $viewer)->json('props.shell.workspace.settings.disabled')])->toBe(['Workspace settings', false]);
 });
