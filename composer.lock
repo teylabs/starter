@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5e6fe0421bc9ce540463a4a1ad5c7447",
+    "content-hash": "65f50ebfe72775daed7336ae85110772",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -350,16 +350,16 @@
         },
         {
             "name": "composer/semver",
-            "version": "3.6.0",
+            "version": "3.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/semver.git",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf"
+                "reference": "043e838aba4411bd027634927a363aede5cf6c0e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/semver/zipball/d92543b7ede9c4ec6b59853cefb061e39866d2cf",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf",
+                "url": "https://api.github.com/repos/composer/semver/zipball/043e838aba4411bd027634927a363aede5cf6c0e",
+                "reference": "043e838aba4411bd027634927a363aede5cf6c0e",
                 "shasum": ""
             },
             "require": {
@@ -411,7 +411,7 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/semver/issues",
-                "source": "https://github.com/composer/semver/tree/3.6.0"
+                "source": "https://github.com/composer/semver/tree/3.6.1"
             },
             "funding": [
                 {
@@ -423,8 +423,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-29T09:13:34+00:00",
-            "published-time": "2026-10-29T09:14:11+00:00"
+            "time": "2026-12-14T15:35:00+00:00",
+            "published-time": "2026-12-14T15:37:02+00:00"
         },
         {
             "name": "dasprid/enum",
@@ -10932,16 +10932,16 @@
         },
         {
             "name": "tey/kit",
-            "version": "v0.152.2",
+            "version": "v0.156.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/kit.git",
-                "reference": "c82aa1c1ed199c050d70b90b533a9db724bb57cf"
+                "reference": "b07ff4e4d19c1afdd8a0cd0a4e68e449590e4117"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/kit/zipball/c82aa1c1ed199c050d70b90b533a9db724bb57cf",
-                "reference": "c82aa1c1ed199c050d70b90b533a9db724bb57cf",
+                "url": "https://api.github.com/repos/teylabs/kit/zipball/b07ff4e4d19c1afdd8a0cd0a4e68e449590e4117",
+                "reference": "b07ff4e4d19c1afdd8a0cd0a4e68e449590e4117",
                 "shasum": ""
             },
             "require": {
@@ -11005,7 +11005,7 @@
             "description": "Feature kit for tenant-aware Laravel apps, built for the Tey Labs fleet.",
             "support": {
                 "issues": "https://github.com/teylabs/kit/issues",
-                "source": "https://github.com/teylabs/kit/tree/v0.152.2"
+                "source": "https://github.com/teylabs/kit/tree/v0.156.1"
             },
             "funding": [
                 {
@@ -11013,8 +11013,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-14T14:09:57+00:00",
-            "published-time": "2026-12-14T14:10:05+00:00"
+            "time": "2026-12-14T23:03:29+00:00",
+            "published-time": "2026-12-14T23:03:37+00:00"
         },
         {
             "name": "tey/mod",
@@ -11127,16 +11127,16 @@
         },
         {
             "name": "tey/standards",
-            "version": "v0.31.5",
+            "version": "v0.34.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/standards.git",
-                "reference": "53485578274c4ef919b2451f80cc5392851f8f17"
+                "reference": "ef929e6d54f3fad88e8ff5683306220f0da22c00"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/standards/zipball/53485578274c4ef919b2451f80cc5392851f8f17",
-                "reference": "53485578274c4ef919b2451f80cc5392851f8f17",
+                "url": "https://api.github.com/repos/teylabs/standards/zipball/ef929e6d54f3fad88e8ff5683306220f0da22c00",
+                "reference": "ef929e6d54f3fad88e8ff5683306220f0da22c00",
                 "shasum": ""
             },
             "require": {
@@ -11162,7 +11162,7 @@
                 "spatie/laravel-multitenancy": "^4.3",
                 "spatie/laravel-webhook-client": "^3.7",
                 "symfony/finder": "^7.0 || ^8.0",
-                "tey/kit": "^0.4.20"
+                "tey/kit": "^0.152.2"
             },
             "suggest": {
                 "nikic/php-parser": "Required for architecture checks (^5.0); install in the app's require-dev.",
@@ -11211,7 +11211,7 @@
             ],
             "support": {
                 "issues": "https://github.com/teylabs/standards/issues",
-                "source": "https://github.com/teylabs/standards/tree/v0.31.5"
+                "source": "https://github.com/teylabs/standards/tree/v0.34.8"
             },
             "funding": [
                 {
@@ -11219,8 +11219,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-09T20:49:14+00:00",
-            "published-time": "2026-12-09T20:49:23+00:00"
+            "time": "2026-12-14T18:28:21+00:00",
+            "published-time": "2026-12-14T18:28:46+00:00"
         },
         {
             "name": "tijsverkoyen/css-to-inline-styles",
