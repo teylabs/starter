@@ -2089,16 +2089,16 @@
         },
         {
             "name": "laravel/framework",
-            "version": "v13.47.0",
+            "version": "v13.48.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/framework.git",
-                "reference": "bc2c3c7b9b24767c9b70616a4071e4f007288797"
+                "reference": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/framework/zipball/bc2c3c7b9b24767c9b70616a4071e4f007288797",
-                "reference": "bc2c3c7b9b24767c9b70616a4071e4f007288797",
+                "url": "https://api.github.com/repos/laravel/framework/zipball/f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
+                "reference": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
                 "shasum": ""
             },
             "require": {
@@ -2318,8 +2318,8 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-15T13:58:42+00:00",
-            "published-time": "2026-12-15T13:58:51+00:00"
+            "time": "2026-12-16T15:02:24+00:00",
+            "published-time": "2026-12-16T15:02:34+00:00"
         },
         {
             "name": "laravel/mcp",
@@ -3037,16 +3037,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.10.12",
+            "version": "2.10.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "a5f8f142e6c17e01da2a1df5b4da00488cc77f47"
+                "reference": "3c3d4c57b257654f0d582cc06585717b8bd1dd99"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/a5f8f142e6c17e01da2a1df5b4da00488cc77f47",
-                "reference": "a5f8f142e6c17e01da2a1df5b4da00488cc77f47",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/3c3d4c57b257654f0d582cc06585717b8bd1dd99",
+                "reference": "3c3d4c57b257654f0d582cc06585717b8bd1dd99",
                 "shasum": ""
             },
             "require": {
@@ -3134,14 +3134,10 @@
                 {
                     "url": "https://github.com/colinodell",
                     "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/league/commonmark",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T23:24:15+00:00",
-            "published-time": "2026-12-10T23:24:35+00:00"
+            "time": "2026-12-16T03:04:03+00:00",
+            "published-time": "2026-12-16T03:08:07+00:00"
         },
         {
             "name": "league/config",
@@ -6064,28 +6060,28 @@
         },
         {
             "name": "spatie/eloquent-sortable",
-            "version": "5.0.1",
+            "version": "5.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/eloquent-sortable.git",
-                "reference": "caf2596e5df0260d0e2863e89b750611eef2fc59"
+                "reference": "120ada512e6cc7474474f24e4ae3d70de5ea1013"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/eloquent-sortable/zipball/caf2596e5df0260d0e2863e89b750611eef2fc59",
-                "reference": "caf2596e5df0260d0e2863e89b750611eef2fc59",
+                "url": "https://api.github.com/repos/spatie/eloquent-sortable/zipball/120ada512e6cc7474474f24e4ae3d70de5ea1013",
+                "reference": "120ada512e6cc7474474f24e4ae3d70de5ea1013",
                 "shasum": ""
             },
             "require": {
-                "illuminate/database": "^10.0|^11.0|^12.0|^13.0",
-                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
                 "nesbot/carbon": "^2.63|^3.0",
                 "php": "^8.2",
                 "spatie/laravel-package-tools": "^1.9"
             },
             "require-dev": {
-                "orchestra/testbench": "^8.0|^9.6|^10.0|^11.0",
-                "phpunit/phpunit": "^10.0|^11.5.3|^12.0"
+                "orchestra/testbench": "^10.0|^11.0",
+                "phpunit/phpunit": "^11.5.3|^12.0|^13.0"
             },
             "type": "library",
             "extra": {
@@ -6122,7 +6118,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/eloquent-sortable/issues",
-                "source": "https://github.com/spatie/eloquent-sortable/tree/5.0.1"
+                "source": "https://github.com/spatie/eloquent-sortable/tree/5.1.0"
             },
             "funding": [
                 {
@@ -6134,8 +6130,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-02-21T21:26:43+00:00",
-            "published-time": "2026-02-21T21:27:10+00:00"
+            "time": "2026-12-16T11:02:02+00:00",
+            "published-time": "2026-12-16T11:05:41+00:00"
         },
         {
             "name": "spatie/image",
@@ -6356,16 +6352,16 @@
         },
         {
             "name": "spatie/laravel-medialibrary",
-            "version": "11.23.19",
+            "version": "11.25.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-medialibrary.git",
-                "reference": "8a8e72374ceeb72ca6b3a2caa290507eb782b992"
+                "reference": "e0c3f891b9c4bf02862fe2ad37b0c51541293c0c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-medialibrary/zipball/8a8e72374ceeb72ca6b3a2caa290507eb782b992",
-                "reference": "8a8e72374ceeb72ca6b3a2caa290507eb782b992",
+                "url": "https://api.github.com/repos/spatie/laravel-medialibrary/zipball/e0c3f891b9c4bf02862fe2ad37b0c51541293c0c",
+                "reference": "e0c3f891b9c4bf02862fe2ad37b0c51541293c0c",
                 "shasum": ""
             },
             "require": {
@@ -6450,7 +6446,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-medialibrary/issues",
-                "source": "https://github.com/spatie/laravel-medialibrary/tree/11.23.19"
+                "source": "https://github.com/spatie/laravel-medialibrary/tree/11.25.0"
             },
             "funding": [
                 {
@@ -6462,8 +6458,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-15T14:29:43+00:00",
-            "published-time": "2026-12-15T14:39:31+00:00"
+            "time": "2026-12-16T11:51:36+00:00",
+            "published-time": "2026-12-16T11:56:34+00:00"
         },
         {
             "name": "spatie/laravel-multitenancy",
@@ -7093,16 +7089,16 @@
         },
         {
             "name": "spatie/temporary-directory",
-            "version": "2.4.0",
+            "version": "2.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/temporary-directory.git",
-                "reference": "32cbb9645b28839cf4f476708e99a2c70e6802c9"
+                "reference": "61dcb6b6d337b5b3d2e8ff0996fa7ed5f13aba11"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/temporary-directory/zipball/32cbb9645b28839cf4f476708e99a2c70e6802c9",
-                "reference": "32cbb9645b28839cf4f476708e99a2c70e6802c9",
+                "url": "https://api.github.com/repos/spatie/temporary-directory/zipball/61dcb6b6d337b5b3d2e8ff0996fa7ed5f13aba11",
+                "reference": "61dcb6b6d337b5b3d2e8ff0996fa7ed5f13aba11",
                 "shasum": ""
             },
             "require": {
@@ -7138,7 +7134,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/temporary-directory/issues",
-                "source": "https://github.com/spatie/temporary-directory/tree/2.4.0"
+                "source": "https://github.com/spatie/temporary-directory/tree/2.4.1"
             },
             "funding": [
                 {
@@ -7150,8 +7146,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-06-22T07:55:44+00:00",
-            "published-time": "2026-06-22T07:55:53+00:00"
+            "time": "2026-12-16T10:29:14+00:00",
+            "published-time": "2026-12-16T10:30:47+00:00"
         },
         {
             "name": "spomky-labs/aes-key-wrap",
@@ -10934,16 +10930,16 @@
         },
         {
             "name": "tey/kit",
-            "version": "v0.158.1",
+            "version": "v0.158.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/kit.git",
-                "reference": "688138630ca43ae1d8b5f83c50458872d7fcfcb9"
+                "reference": "96c254aa052658529999fb658327f794b0b01979"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/kit/zipball/688138630ca43ae1d8b5f83c50458872d7fcfcb9",
-                "reference": "688138630ca43ae1d8b5f83c50458872d7fcfcb9",
+                "url": "https://api.github.com/repos/teylabs/kit/zipball/96c254aa052658529999fb658327f794b0b01979",
+                "reference": "96c254aa052658529999fb658327f794b0b01979",
                 "shasum": ""
             },
             "require": {
@@ -11007,7 +11003,7 @@
             "description": "Feature kit for tenant-aware Laravel apps, built for the Tey Labs fleet.",
             "support": {
                 "issues": "https://github.com/teylabs/kit/issues",
-                "source": "https://github.com/teylabs/kit/tree/v0.158.1"
+                "source": "https://github.com/teylabs/kit/tree/v0.158.3"
             },
             "funding": [
                 {
@@ -11015,8 +11011,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-15T20:03:48+00:00",
-            "published-time": "2026-12-15T20:03:56+00:00"
+            "time": "2026-12-16T05:17:34+00:00",
+            "published-time": "2026-12-16T05:17:51+00:00"
         },
         {
             "name": "tey/mod",
