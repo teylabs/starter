@@ -85,6 +85,9 @@
             "@php artisan boost:update --ansi"
         ]
     },
+    "suggest": {
+        "butter/bakery": "Dev only, from Tey Labs' private Composer repository: recipes that generate app-owned pages and backends (README, The Bakery)."
+    },
     "config": {
         "sort-packages": true,
         "allow-plugins": {

@@ -5,6 +5,7 @@
 ### Added
 
 - **Agent Integration is on.** Settings → Agent Integration lets people connect Claude, ChatGPT and other agents to a workspace over MCP; `KIT_MCP_UI=false` hides it. `config/kit.php`'s `mcp` block now starts from the kit's, so the `/mcp` rate limits, consent mode and `KIT_MCP_*` variables apply again.
+- **The Bakery is documented as a dev dependency** (README › The Bakery): how to add `butter/bakery` from the private Composer repository, and why the template doesn't require it.
 - **Year-long caching for built assets on Forge.** `.forge/nginx-build-cache.conf` is the one approved nginx line: `/build` files are content-hashed, so they are cached `public, max-age=31536000, immutable` (docs/deploy.md).
 - **One command to a running local app, on Herd.** `composer setup` now uses the local PostgreSQL when it answers (Herd's), creating the database and the row-level-security runtime role, writes Passport's keys, sends mail to Herd's mail catcher or the log, links and secures the Herd site, and ends with what is left for a person; it is safe to re-run and changes nothing the second time. `composer dev` runs the scheduler and Vite. CI runs setup twice on a fresh clone on PostgreSQL.
 - **Settings → Setup (tey/kit 0.51).** Each workspace's setup in one place: mail, media, row-level security, the queue and Telescope, each ok, n/a locally or with its fix, plus the steps only a person can do; operators see the app's own rows. MCP reads it as `workspace_setup_read` (settings.write). A fresh local install shows nothing red.
