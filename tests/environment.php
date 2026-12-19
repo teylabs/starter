@@ -13,7 +13,7 @@ if (! in_array($selected, ['pgsql', 'sqlite'], true)) {
 if ($selected === 'pgsql') {
     $defaults = [];
     foreach (is_file(dirname(__DIR__).'/.env.testing') ? file(dirname(__DIR__).'/.env.testing', FILE_IGNORE_NEW_LINES) : [] as $line) {
-        if (preg_match('/^(DB_(?:HOST|PORT|DATABASE|USERNAME|PASSWORD))=(.*)$/', trim($line), $match) === 1) {
+        if (preg_match('/^(DB_(?:HOST|PORT|DATABASE|USERNAME|PASSWORD|RUNTIME_USERNAME|RUNTIME_PASSWORD))=(.*)$/', trim($line), $match) === 1) {
             $defaults[$match[1]] = trim($match[2], '"\'');
         }
     }
@@ -57,21 +57,17 @@ if ($selected === 'pgsql') {
     putenv('DB_DATABASE='.$database);
     $_ENV['DB_DATABASE'] = $_SERVER['DB_DATABASE'] = $database;
     // The runtime role `composer setup` writes to .env belongs to the app's own database, not the test databases, so .env's never applies here
-    // (this file runs before .env is read). A runtime role in the process environment is kept: CI passes one so its tests run as production
-    // does, as a role that doesn't own the tables and can't bypass RLS (tests/application.php grants it on each test database). Without one,
-    // both connections log in as the test login.
-    $runtime = getenv('DB_RUNTIME_USERNAME');
-    $runtime = $runtime === false ? '' : $runtime;
-    // A runtime password without its username is a half-set environment: fail rather than quietly run as the owner, which bypasses RLS.
-    if ($runtime === '' && ! in_array(getenv('DB_RUNTIME_PASSWORD'), [false, ''], true)) {
-        throw new RuntimeException('DB_RUNTIME_PASSWORD is set without DB_RUNTIME_USERNAME; set both, or neither to run as the test login.');
+    // (this file runs before .env is read). Tests serve as production does, as a role that doesn't own the tables and can't bypass RLS: CI passes
+    // one, .env.testing names one locally, and tests/application.php grants it on each test database. Serving as the test login would skip
+    // every policy, so a missing or owning runtime role fails the run instead.
+    $runtime = (string) getenv('DB_RUNTIME_USERNAME');
+    if ($runtime === '' || $runtime === (string) getenv('DB_USERNAME')) {
+        fwrite(STDERR, "The tests need DB_RUNTIME_USERNAME (from the environment or .env.testing), a role other than DB_USERNAME, so requests run under RLS.\n");
+        exit(2);
     }
-    $runtime = $runtime === '' ? ['DB_RUNTIME_USERNAME' => (string) getenv('DB_USERNAME'), 'DB_RUNTIME_PASSWORD' => (string) getenv('DB_PASSWORD')]
-        : ['DB_RUNTIME_USERNAME' => $runtime, 'DB_RUNTIME_PASSWORD' => (string) getenv('DB_RUNTIME_PASSWORD')];
-    foreach ($runtime as $key => $value) {
-        putenv($key.'='.$value);
-        $_ENV[$key] = $_SERVER[$key] = $value;
-    }
+    putenv('DB_RUNTIME_PASSWORD='.(string) getenv('DB_RUNTIME_PASSWORD'));
+    $_ENV['DB_RUNTIME_USERNAME'] = $_SERVER['DB_RUNTIME_USERNAME'] = $runtime;
+    $_ENV['DB_RUNTIME_PASSWORD'] = $_SERVER['DB_RUNTIME_PASSWORD'] = (string) getenv('DB_RUNTIME_PASSWORD');
 }
 if ($token !== '') {
     $previousRoot = getenv('LARAVEL_STORAGE_PATH') ?: '';
