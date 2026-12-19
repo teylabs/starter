@@ -84,8 +84,8 @@ it('lands a person with no workspace on their account, shows their empty workspa
         expect(app(Kernel::class)->call('kit:first-run-demo', ['--fork' => 'left']))->toBe(0);
         preg_match('#https?://\S+/demo-login/\d+\?\S+#', app(Kernel::class)->output(), $link);
 
-        // Kit 0.80 sends someone with no workspace to /me rather than the chooser.
-        $page = visit($link[0])->assertPathIs('/me')->navigate('/me/workspaces');
+        // Kit 0.163 sends someone with no workspace to the chooser.
+        $page = visit($link[0])->assertPathIs('/me/workspaces');
         $page->assertSeeIn('[data-workspaces-empty]', 'No workspaces yet')->assertNoJavaScriptErrors();
         assertAccessible($page, 'the empty workspace list');
         $page->navigate('/no-workspace')

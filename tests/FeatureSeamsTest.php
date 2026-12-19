@@ -81,7 +81,7 @@ test('registry contributions match the released wiring', function () {
 
     // The route seams, read from each route's own declaration rather than a stored table: every workspace page under `/@{workspace}` is signed in,
     // active and resolves its workspace (a bare `/@{workspace}/dashboard` is the short redirect to it, open to any method); the chooser is at
-    // /me/workspaces, and the old /workspaces URLs still answer, signed in, to redirect.
+    // /me/workspaces, signed in; the old /workspaces URLs are not registered (kit.legacy_redirects is off).
     $workspacePages = 0;
     foreach (Route::getRoutes() as $route) {
         if (! str_starts_with($route->uri(), '@{workspace}') || $route->uri() === '@{workspace}/dashboard') {
@@ -91,11 +91,10 @@ test('registry contributions match the released wiring', function () {
         expect($route->gatherMiddleware())->toContain('auth:web', 'concierge.active', ResolveWorkspace::class);
     }
     expect($workspacePages)->toBeGreaterThan(0);
-    foreach (['me/workspaces', 'workspaces', 'workspaces/{workspace}/{path?}'] as $uri) {
-        $route = Route::getRoutes()->match(Request::create('/'.str_replace(['{workspace}', '/{path?}'], ['1', ''], $uri)));
-        expect($route->uri())->toBe($uri);
-        expect($route->gatherMiddleware())->toContain('auth:web', 'concierge.active');
-    }
+    $route = Route::getRoutes()->match(Request::create('/me/workspaces'));
+    expect($route->uri())->toBe('me/workspaces');
+    expect($route->gatherMiddleware())->toContain('auth:web', 'concierge.active');
+    expect(Route::has('workspaces'))->toBeFalse();
 });
 /** @param list<string> $legacy the template ids the database recorded */
 function featureSeamsAssertKeptOnUpgrade(array $legacy): void

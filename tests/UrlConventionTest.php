@@ -155,25 +155,23 @@ test('anything shared outside a session uses the full form', function () {
     Auth::forgetGuards();
     expect(WorkspaceUrl::to(1, 'records', null, Request::create('/')))->toBe('/@alpha/records');
 });
-test('the old workspace urls move permanently', function () {
+test('the old workspace urls are gone', function () {
     require dirname(__DIR__).'/database/fixture.php';
     RecordsFixtureProvider::install();
     urlConventionSignIn(1);
-    $this->get('/workspaces')->assertStatus(301)->assertRedirect('/me/workspaces');
-    $this->get('/workspaces/1/records')->assertStatus(301)->assertRedirect('/@alpha/records');
-    $this->get('/workspaces/alpha/records/3?x=1')->assertStatus(301)->assertRedirect('/@alpha/records/3?x=1');
-    $this->get('/workspaces/1/settings')->assertStatus(301)->assertRedirect('/@alpha/settings');
-    $this->get('/workspaces/1/settings/general')->assertStatus(301)->assertRedirect('/@alpha/settings/general');
-    $this->get('/workspaces/99/records')->assertNotFound();
+    // Kit 0.162 puts the old-address redirects behind kit.legacy_redirects, off by default; the template keeps the default.
+    $this->get('/workspaces')->assertNotFound();
+    $this->get('/workspaces/1/records')->assertNotFound();
+    $this->get('/workspaces/1/settings')->assertNotFound();
 });
-test('invitations live under me and the old accept url is moved permanently', function () {
+test('invitations live under me and the old accept url is gone', function () {
     require dirname(__DIR__).'/database/fixture.php';
     RecordsFixtureProvider::install();
     urlConventionSignIn(1);
 
-    // The accept URL has no verb: a user's invitations are at /me/invitations. The old URL moves, keeping a POST's method and body (308) and a GET's 301.
-    $this->post('/tenant-invitations/accept', ['token' => 'x'])->assertStatus(308)->assertRedirect('/me/invitations');
-    $this->get('/tenant-invitations/accept')->assertStatus(301)->assertRedirect('/me/invitations');
+    // The accept URL has no verb: a user's invitations are at /me/invitations. The old URL answers 404 (kit.legacy_redirects is off).
+    $this->post('/tenant-invitations/accept', ['token' => 'x'])->assertNotFound();
+    $this->get('/tenant-invitations/accept')->assertNotFound();
     $this->postJson('/me/invitations', ['token' => ''])->assertUnprocessable();
     $this->get('/me/invitations')->assertStatus(405);
 });
