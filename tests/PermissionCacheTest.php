@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Cache\FileStore;
 use Illuminate\Support\Facades\Artisan;
 use Spatie\Permission\PermissionRegistrar;
 use Tey\Concierge\Support\Roles;
@@ -32,4 +33,11 @@ test('role and permission writes refresh the cached permissions, per workspace',
     expect(Artisan::call('kit:permissions:sync', ['--no-interaction' => true]))->toBe(0);
     expect($holds(3, 1, 'workspace.exports.run'))->toBeTrue();
     expect($holds(1, 1, 'workspace.exports.run'))->toBeFalse();
+});
+test('the permission cache lives on the app cache store', function () {
+    // The tests run on the array store, so pick another to tell the two apart: the registrar must follow cache.default, not pin its own store.
+    config(['cache.default' => 'file']);
+    app()->forgetInstance(PermissionRegistrar::class);
+
+    expect(app(PermissionRegistrar::class)->getCacheStore())->toBeInstanceOf(FileStore::class);
 });
