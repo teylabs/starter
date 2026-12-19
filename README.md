@@ -43,6 +43,18 @@ SQLite stays only for the few checks that read a SQLite dump (`TEST_DB_CONNECTIO
 
 `php artisan standards:check` runs tey/standards' conformance rules (configured in `tests/Arch/configuration.php`) and must exit 0. The gate is strict: every optional and advisory rule is on (`optionalRules`), rule 51 (CI shape) is enforced (`ciEnforce`, and `PREFLIGHT_CI_ENFORCE=true` in CI), and the allowlist is empty. A finding is fixed in the code, never allowlisted. Before building a page, action, MCP tool or setting, find its pattern with `bakery.find` (offline: `php artisan standards:pattern "<intent>"`). `standards:install` also adds Claude Code hooks in `.claude/settings.json` (a pre-commit and Stop check, a pattern lookup for new files, and a check after each edit) and a git pre-push hook running `standards:check --changed`. Laravel Boost (`boost.json`, `.ai/guidelines`) publishes the guidelines and skills to Claude Code and Codex; refresh them with `php artisan boost:update`.
 
+### The Bakery, a dev dependency
+
+The Bakery (`butter/bakery`) generates app-owned code from recipes: pages, settings sections, imports, reports, MCP tools and more. Where a standards pattern leaf names a Bakery recipe, run it as `php artisan mod:bakery/<recipe> <Name>` (for example `mod:bakery/detail-page Invoice`), preview with `--dry-run`, then commit what it writes like any other code. Nothing it generates depends on it at runtime, so it is a dev dependency only, and the template doesn't require it: it comes from Tey Labs' private Composer repository, and a clone without access must still install. Add it in an app built from the template, with a token from that repository's admin panel:
+
+```sh
+composer config repositories.teylabs composer https://packages.teylabs.com
+composer config http-basic.packages.teylabs.com token <your-token>   # stored in auth.json, never committed
+composer require --dev butter/bakery
+```
+
+CI then needs the same token (a `COMPOSER_AUTH` secret) before `composer install`.
+
 CI checks Pint and standards, runs the PHP suites in parallel on PostgreSQL, checks the template's kit files against `kit:scaffold --diff`, and runs `composer setup` and the browser test on a fresh clone. See [testing](docs/testing.md).
 
 ## Status

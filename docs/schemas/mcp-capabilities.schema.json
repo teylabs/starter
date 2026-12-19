@@ -63,6 +63,9 @@
           },
           {
             "$ref": "#/$defs/uiOnlyCapability"
+          },
+          {
+            "$ref": "#/$defs/missingCapability"
           }
         ]
       }
@@ -242,6 +245,17 @@
         },
         "routes": {
           "$ref": "#/$defs/routes"
+        },
+        "operation": {
+          "type": "string",
+          "pattern": "^\\\\?[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)*$",
+          "description": "The operation class both the route's controller method and the MCP tool call; it authorises the principal itself."
+        },
+        "ability": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "The ability the tool declares as its ABILITY constant or in its #[Capability] attribute, which the kit's GatedByCapability hides it by."
         }
       },
       "allOf": [
@@ -272,7 +286,7 @@
     },
     "uiOnlyCapability": {
       "type": "object",
-      "description": "A capability with no MCP path: its routes stay UI-only for the stated reason. The parity inventory must not name it.",
+      "description": "A capability with no MCP path, allowed only for a named category of true exceptions. The parity inventory must not name it.",
       "required": [
         "id",
         "uiOnly",
@@ -284,14 +298,56 @@
           "pattern": "^[a-z][a-z0-9_.-]*$"
         },
         "uiOnly": {
+          "enum": [
+            "credential",
+            "public-visitor",
+            "auth",
+            "webhook",
+            "platform",
+            "person-only"
+          ],
+          "description": "Why this capability stays out of MCP: credential (entering a secret), public-visitor (a page for people who are not signed-in users), auth (the account's own sign-in, sessions and second factors), webhook (an inbound provider callback), platform (an operator route acting outside any workspace) or person-only (a destructive step a person must take themselves, behind a deliberate confirmation)."
+        },
+        "routes": {
+          "$ref": "#/$defs/routes"
+        },
+        "reason": {
           "type": "string",
           "minLength": 1,
           "pattern": "\\S",
-          "description": "Why this capability stays out of MCP."
+          "description": "Optional note on the category."
+        }
+      },
+      "not": {
+        "required": [
+          "status"
+        ]
+      }
+    },
+    "missingCapability": {
+      "type": "object",
+      "description": "A known gap: mutating routes with no MCP tool yet. Rule 55 reports each one as a finding until the tool ships.",
+      "required": [
+        "id",
+        "status",
+        "routes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$"
+        },
+        "status": {
+          "const": "missing"
         },
         "routes": {
           "$ref": "#/$defs/routes"
         }
+      },
+      "not": {
+        "required": [
+          "uiOnly"
+        ]
       }
     },
     "routes": {

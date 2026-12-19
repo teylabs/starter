@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ac6ade0257be8e4eb0de0946d461379d",
+    "content-hash": "f2be99bb6540602d59caa224f3597a4f",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -11122,16 +11122,16 @@
         },
         {
             "name": "tey/standards",
-            "version": "v0.34.8",
+            "version": "v0.35.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/standards.git",
-                "reference": "ef929e6d54f3fad88e8ff5683306220f0da22c00"
+                "reference": "0d9030ed76df2d30f3eaf78f63c8e6ff990c0cbb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/standards/zipball/ef929e6d54f3fad88e8ff5683306220f0da22c00",
-                "reference": "ef929e6d54f3fad88e8ff5683306220f0da22c00",
+                "url": "https://api.github.com/repos/teylabs/standards/zipball/0d9030ed76df2d30f3eaf78f63c8e6ff990c0cbb",
+                "reference": "0d9030ed76df2d30f3eaf78f63c8e6ff990c0cbb",
                 "shasum": ""
             },
             "require": {
@@ -11157,7 +11157,7 @@
                 "spatie/laravel-multitenancy": "^4.3",
                 "spatie/laravel-webhook-client": "^3.7",
                 "symfony/finder": "^7.0 || ^8.0",
-                "tey/kit": "^0.152.2"
+                "tey/kit": "^0.158.0"
             },
             "suggest": {
                 "nikic/php-parser": "Required for architecture checks (^5.0); install in the app's require-dev.",
@@ -11206,7 +11206,7 @@
             ],
             "support": {
                 "issues": "https://github.com/teylabs/standards/issues",
-                "source": "https://github.com/teylabs/standards/tree/v0.34.8"
+                "source": "https://github.com/teylabs/standards/tree/v0.35.2"
             },
             "funding": [
                 {
@@ -11214,8 +11214,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-14T18:28:21+00:00",
-            "published-time": "2026-12-14T18:28:46+00:00"
+            "time": "2026-12-19T21:43:38+00:00",
+            "published-time": "2026-12-19T21:48:16+00:00"
         },
         {
             "name": "tijsverkoyen/css-to-inline-styles",

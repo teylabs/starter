@@ -81,7 +81,8 @@ final class McpCapabilities
         'workspace.search.read' => ['read', [[self::SEARCH_PAGE, 'props'], [self::SEARCH_CONTROLLER, 'index']], [self::KIT.'SessionUi/Search/Searches.php', 'run'], SearchWorkspace::class, 'search.read', ['session_search', 'delegated_settings'], ['returns each registered provider\'s results the person may see in the workspace, grouped, with partial when a provider failed']],
     ];
 
-    public static function inventory(): array
+    /** @param  ?string  $committed  the committed declaration's JSON, whose recorded entries carry over; null reads docs/mcp-capabilities.json */
+    public static function inventory(?string $committed = null): array
     {
         $served = [];
         foreach (app(Registry::class)->mcpTools() as $class) {
@@ -128,7 +129,7 @@ final class McpCapabilities
         return [
             'version' => 1,
             'inventory' => array_map(fn (string $path, array $ids): array => ['path' => $path, 'capabilities' => $ids, 'variants' => array_fill_keys($ids, ['default'])], array_keys(self::INVENTORY), self::INVENTORY),
-            'capabilities' => $capabilities,
+            'capabilities' => [...$capabilities, ...self::recorded($committed, array_column($capabilities, 'id'))],
             'server' => [
                 'name' => $server['name'],
                 'version' => $server['version'],
@@ -141,9 +142,26 @@ final class McpCapabilities
         ];
     }
 
-    public static function json(): string
+    public static function json(?string $committed = null): string
     {
-        return json_encode(self::inventory(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
+        return json_encode(self::inventory($committed), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
+    }
+
+    /**
+     * The committed entries no served tool produces, kept as written so a rebuild never drops them: a gap recorded as `status: "missing"` (the
+     * `generated.<unit>.<name>` entry standards:make writes for routes with no MCP tool yet) and a `uiOnly` exception. Rule 55 reads both.
+     *
+     * @param  list<string>  $built
+     * @return list<array<string, mixed>>
+     */
+    private static function recorded(?string $committed, array $built): array
+    {
+        $committed ??= is_file(base_path(self::PATH)) ? (string) file_get_contents(base_path(self::PATH)) : '{}';
+        $document = json_decode($committed, true, flags: JSON_THROW_ON_ERROR);
+
+        return array_values(array_filter((array) ($document['capabilities'] ?? []), fn (mixed $capability): bool => is_array($capability)
+            && ! isset($capability['mcp']) && ! in_array($capability['id'] ?? null, $built, true)
+            && (($capability['status'] ?? null) === 'missing' || isset($capability['uiOnly']))));
     }
 
     /** The canonical inputs of an operation, from its tool's input schema: name => "type, required|optional". */

@@ -119,7 +119,8 @@ test('delegated settings', function () {
     $this->withoutToken();
     Auth::forgetGuards();
 
-    // The AI assistants page is hidden until the connection rework: a 404 by default, and the page itself once the app turns it on.
+    // Agent Integration is on in the template, and KIT_MCP_UI=false (kit.mcp.ui) hides it again as a 404.
+    config(['kit.mcp.ui' => false]);
     $this->get('/@alpha/settings/connections')->assertNotFound();
     config(['kit.mcp.ui' => true]);
     $this->get('/@alpha/settings/connections')->assertOk()->assertSee('Synthetic delegated client');
