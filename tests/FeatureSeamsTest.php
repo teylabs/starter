@@ -117,9 +117,9 @@ function featureSeamsAssertKeptOnUpgrade(array $legacy): void
         }
     }
     // Since kit 0.18 each adopted feature's migrations load from the package: the 32 baselines, the three 0.18 renames, 0.24's two signed-in device migrations,
-    // 0.39's flag and tag tables, 0.43's two renames (kit_meta to app_meta, and the tag tables), and 0.51's two renames (mcp_connections, workspace_entitlements) and workspace_secrets, and by 0.105 four more (the MCP connection workspaces table, all_workspaces and timestamps on mcp_connections, and domain_added_at).
+    // 0.39's flag and tag tables, 0.43's two renames (kit_meta to app_meta, and the tag tables), and 0.51's two renames (mcp_connections, workspace_entitlements) and workspace_secrets, and by 0.105 four more (the MCP connection workspaces table, all_workspaces and timestamps on mcp_connections, and domain_added_at), and 0.167's shared_local on workspace_mail_identities.
     $kit = array_map(fn (string $path): string => basename($path, '.php'), array_merge(...array_map(fn (string $feature): array => glob(base_path('vendor/tey/kit/database/migrations/'.$feature.'/*.php')), config('kit.features'))));
-    expect($kit)->toHaveCount(notesAdopted() ? 48 : 47);
+    expect($kit)->toHaveCount(notesAdopted() ? 49 : 48);
     expect(array_diff($kit, $ran))->toBe([]);
     expect(app(Kernel::class)->call('migrate', ['--force' => true]))->toBe(0);
     expect(DB::table('migrations')->orderBy('id')->pluck('migration')->all())->toBe($ran);
