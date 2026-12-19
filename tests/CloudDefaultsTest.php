@@ -5,17 +5,27 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
-/** The cache config as a deployment with this environment would read it. */
-function cloudDefaultsCacheConfig(array $env): array
+/** The cache config (or another config file) as a deployment with this environment would read it. */
+function cloudDefaultsCacheConfig(array $env, string $file = 'cache'): array
 {
     $GLOBALS['cloudDefaultsEnv'] = $env;
     if (! function_exists('CloudDefaultsConfig\\env')) {
         eval('namespace CloudDefaultsConfig; function env($key, $default = null) { return $GLOBALS["cloudDefaultsEnv"][$key] ?? $default; }');
     }
-    $source = (string) preg_replace('/^<\?php\s*/', '', (string) file_get_contents(dirname(__DIR__).'/config/cache.php'));
+    $source = (string) preg_replace('/^<\?php\s*/', '', (string) file_get_contents(dirname(__DIR__).'/config/'.$file.'.php'));
 
     return eval('namespace CloudDefaultsConfig; '.$source);
 }
+test('the runtime connection logs in as the owner until the runtime role is set, even when its variables are empty', function () {
+    // .env.production.example ships DB_RUNTIME_* empty until the first deploy creates the role; the first migrate must still reach the cache table.
+    $owner = ['DB_USERNAME' => 'owner', 'DB_PASSWORD' => 'owner-password'];
+    $runtime = fn (array $env): array => array_intersect_key(cloudDefaultsCacheConfig($env, 'database')['connections']['pgsql'], ['username' => 0, 'password' => 0]);
+    expect($runtime($owner))->toBe(['username' => 'owner', 'password' => 'owner-password']);
+    expect($runtime([...$owner, 'DB_RUNTIME_USERNAME' => '', 'DB_RUNTIME_PASSWORD' => '']))->toBe(['username' => 'owner', 'password' => 'owner-password']);
+    expect($runtime([...$owner, 'DB_RUNTIME_USERNAME' => 'app_runtime', 'DB_RUNTIME_PASSWORD' => 'runtime-password']))->toBe(['username' => 'app_runtime', 'password' => 'runtime-password']);
+    // A runtime role without a password (trust or peer auth) never borrows the owner's.
+    expect($runtime([...$owner, 'DB_RUNTIME_USERNAME' => 'app_runtime']))->toBe(['username' => 'app_runtime', 'password' => null]);
+});
 test('the database cache store and queue exist and the prefix follows the app name', function () {
     expect(config('cache.stores.database.driver'))->toBe('database');
     expect(config('cache.stores.database.table'))->toBe('cache');
