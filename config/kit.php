@@ -19,7 +19,13 @@ return [
     // A route name taking `workspace`, where an accepted invitation lands. Null uses the first navigation link.
     'invitation_redirect' => null,
 
-    'mcp' => ['connection_ability' => 'settings.read'],
+    // Agent Integration is on (KIT_MCP_UI=false turns it off). mergeConfigFrom is one level deep, so this block starts from the kit's whole `mcp` block,
+    // keeping its /mcp limits, consent mode and KIT_MCP_* variables instead of dropping them. bin/kit-parity.sh reads this file with plain PHP.
+    'mcp' => [
+        ...(function_exists('env') ? (require dirname(__DIR__).'/vendor/tey/kit/config/kit.php')['mcp'] : []),
+        'connection_ability' => 'settings.read',
+        'ui' => function_exists('env') && filter_var(env('KIT_MCP_UI', true), FILTER_VALIDATE_BOOL),
+    ],
 
     // Row-level security is on by default on PostgreSQL (tey/kit docs/rls.md): every table with a workspace_id is protected unless listed here with its
     // reason. The kit's own list first (Concierge's membership tables and the permission tables), then: audit_events keeps rows with no workspace, user_state
