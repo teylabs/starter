@@ -9,6 +9,22 @@ use Tey\Kit\Features\Core\Registry;
 test('the committed declaration matches the served tools', function () {
     expect(file_get_contents(base_path(McpCapabilities::PATH)))->toBe(McpCapabilities::json(), 'Run php bin/mcp-capabilities.php');
 });
+test('a rebuild keeps the gaps and exceptions recorded in the committed declaration', function () {
+    // As standards:make records a generated route with no MCP tool yet, and a webhook route that stays UI-only.
+    $committed = json_decode(McpCapabilities::json('{}'), true, flags: JSON_THROW_ON_ERROR);
+    $gap = ['id' => 'generated.crud.invoices', 'status' => 'missing', 'routes' => ['invoices.store', 'invoices.update']];
+    $webhook = ['id' => 'generated.webhook.stripe', 'uiOnly' => 'webhook', 'routes' => ['webhooks.stripe']];
+    // A stale copy of a served capability is rebuilt from the registry, not kept twice.
+    $stale = ['id' => 'workspace.settings.read', 'status' => 'missing', 'routes' => []];
+    $committed['capabilities'] = [...$committed['capabilities'], $gap, $webhook, $stale];
+
+    $json = McpCapabilities::json(json_encode($committed, JSON_THROW_ON_ERROR));
+    $rebuilt = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+
+    expect(array_slice($rebuilt['capabilities'], -2))->toBe([$gap, $webhook]);
+    expect(array_count_values(array_column($rebuilt['capabilities'], 'id'))['workspace.settings.read'])->toBe(1);
+    expect(mcpCapabilitiesSchemaErrors(json_decode($json, flags: JSON_THROW_ON_ERROR)))->toBe([]);
+});
 test('the declaration validates against the vendored schema', function () {
     expect(mcpCapabilitiesSchemaErrors(json_decode(file_get_contents(base_path(McpCapabilities::PATH)))))->toBe([]);
 
@@ -24,7 +40,9 @@ test('every path symbol and capability exists', function () {
         expect(array_diff($entry['capabilities'], $ids))->toBe([], $entry['path']);
     }
     $served = array_map(fn (string $class): string => app($class)->name(), array_values(array_filter(app(Registry::class)->mcpTools(), fn (string $class): bool => ! is_subclass_of($class, ServedBeside::class))));
-    foreach ($document['capabilities'] as $capability) {
+    // A recorded gap (status missing) or uiOnly exception has no tool, UI reference or tests to check.
+    $tooled = array_values(array_filter($document['capabilities'], fn (array $capability): bool => isset($capability['mcp'])));
+    foreach ($tooled as $capability) {
         foreach ([...$capability['ui'], $capability['domain'], $capability['mcp']['entrypoint']] as $reference) {
             mcpCapabilitiesAssertDeclares($reference['path'], $reference['symbol']);
         }
@@ -36,12 +54,13 @@ test('every path symbol and capability exists', function () {
             mcpCapabilitiesAssertDeclares($test['path'], $test['name']);
         }
     }
-    expect(array_column(array_column($document['capabilities'], 'mcp'), 'name'))->toEqualCanonicalizing($served);
-    expect(array_diff($ids, array_merge(...array_column($document['inventory'], 'capabilities'))))->toBe([], 'Every capability is reachable from a UI file');
+    expect(array_column(array_column($tooled, 'mcp'), 'name'))->toEqualCanonicalizing($served);
+    expect(array_diff(array_column($tooled, 'id'), array_merge(...array_column($document['inventory'], 'capabilities'))))->toBe([], 'Every capability is reachable from a UI file');
     mcpCapabilitiesAssertDeclares($document['server']['entrypoint']['path'], $document['server']['entrypoint']['symbol']);
 });
 test('the declaration is semantically consistent', function () {
     $document = json_decode(file_get_contents(base_path(McpCapabilities::PATH)), true, flags: JSON_THROW_ON_ERROR);
+    $document['capabilities'] = array_values(array_filter($document['capabilities'], fn (array $capability): bool => isset($capability['mcp'])));
     $variants = [];
     foreach ($document['capabilities'] as $capability) {
         $variants[$capability['id']] = array_column($capability['variants'], 'id');
@@ -84,7 +103,7 @@ function mcpCapabilitiesNormalize(mixed $value): mixed
 
     return array_map(fn (mixed $item): mixed => mcpCapabilitiesNormalize($item), $value);
 }
-test('the vendored schema accepts a minimal uiOnly capability and refuses one without a reason or routes', function () {
+test('the vendored schema accepts a minimal uiOnly capability and refuses one without a category or routes', function () {
     $with = function (array $entry): mixed {
         // Decoded as objects, so the declaration's empty {} maps stay objects.
         $document = json_decode(file_get_contents(base_path(McpCapabilities::PATH)), flags: JSON_THROW_ON_ERROR);
@@ -93,9 +112,10 @@ test('the vendored schema accepts a minimal uiOnly capability and refuses one wi
         return $document;
     };
 
-    expect(mcpCapabilitiesSchemaErrors($with(['id' => 'webhooks.inbound', 'uiOnly' => 'a provider callback, not a user operation', 'routes' => ['POST /webhooks/inbound']])))->toBe([]);
-    $this->assertNotSame([], mcpCapabilitiesSchemaErrors($with(['id' => 'webhooks.inbound', 'uiOnly' => ' ', 'routes' => ['POST /webhooks/inbound']])));
-    $this->assertNotSame([], mcpCapabilitiesSchemaErrors($with(['id' => 'webhooks.inbound', 'uiOnly' => 'a provider callback', 'routes' => []])));
+    expect(mcpCapabilitiesSchemaErrors($with(['id' => 'webhooks.inbound', 'uiOnly' => 'webhook', 'reason' => 'a provider callback, not a user operation', 'routes' => ['POST /webhooks/inbound']])))->toBe([]);
+    // The category is one of standards' named exceptions, never free text.
+    $this->assertNotSame([], mcpCapabilitiesSchemaErrors($with(['id' => 'webhooks.inbound', 'uiOnly' => 'a provider callback', 'routes' => ['POST /webhooks/inbound']])));
+    $this->assertNotSame([], mcpCapabilitiesSchemaErrors($with(['id' => 'webhooks.inbound', 'uiOnly' => 'webhook', 'routes' => []])));
     $this->assertNotSame([], mcpCapabilitiesSchemaErrors($with(['id' => 'webhooks.inbound', 'kind' => 'write', 'routes' => ['POST /webhooks/inbound']])));
 });
 /** @return array<string, mixed> */

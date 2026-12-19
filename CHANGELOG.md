@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- **Rebuilding `docs/mcp-capabilities.json` keeps recorded gaps.** `php bin/mcp-capabilities.php` kept only the served tools, so it dropped the `generated.<unit>.<name>` entry (`status: "missing"`) and `uiOnly` exceptions `standards:make` writes, which rule 55 reads. The vendored schema is re-copied from tey/standards 0.35.2, which describes both.
 - **`composer setup` runs on a fresh orb.** `.agents/setup` gives the orb's `root` role CREATEROLE (still not a superuser), so setup can create the row-level-security runtime role, as Herd's superuser already can.
 - **The sign-in page loads 40% less JavaScript.** Builds run the kit's `kitImports` rewrite too (tey/kit 0.51.2 does it itself, so the local override is gone), so kit components split per file instead of one shared chunk every page loaded; the sign-in page no longer pulls the editor or the table. Mobile Lighthouse 66 to 93, blocking time 1,770 to 250 ms (docs/perf-results.md).
 - **Nightwatch no longer bills for the cache's own SQL.** Queries on the `cache`, `cache_locks` and `telescope_*` tables are dropped and cache events are ignored by default (`NIGHTWATCH_IGNORE_CACHE_EVENTS=false` to keep them); other queries, jobs, requests and exceptions are kept.
