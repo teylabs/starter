@@ -149,7 +149,7 @@ test('breadcrumbs and routes cache', function () {
         expect($crumbs)->toBeFile();
         expect(app(Kernel::class)->call('route:cache'))->toBe(0);
         expect($this->routeCache)->toBeFile();
-        $this->assertStringContainsString('@{workspace}/dashboard', (string) file_get_contents($this->routeCache));
+        $this->assertStringContainsString('@{workspace}/settings/people', (string) file_get_contents($this->routeCache));
     } finally {
         @unlink($crumbs);
     }
