@@ -4,6 +4,8 @@
 
 ### Added
 
+- **Agent Integration is on.** Settings → Agent Integration lets people connect Claude, ChatGPT and other agents to a workspace over MCP; `KIT_MCP_UI=false` hides it. `config/kit.php`'s `mcp` block now starts from the kit's, so the `/mcp` rate limits, consent mode and `KIT_MCP_*` variables apply again.
+- **The Bakery is documented as a dev dependency** (README › The Bakery): how to add `butter/bakery` from the private Composer repository, and why the template doesn't require it.
 - **Year-long caching for built assets on Forge.** `.forge/nginx-build-cache.conf` is the one approved nginx line: `/build` files are content-hashed, so they are cached `public, max-age=31536000, immutable` (docs/deploy.md).
 - **One command to a running local app, on Herd.** `composer setup` now uses the local PostgreSQL when it answers (Herd's), creating the database and the row-level-security runtime role, writes Passport's keys, sends mail to Herd's mail catcher or the log, links and secures the Herd site, and ends with what is left for a person; it is safe to re-run and changes nothing the second time. `composer dev` runs the scheduler and Vite. CI runs setup twice on a fresh clone on PostgreSQL.
 - **Settings → Setup (tey/kit 0.51).** Each workspace's setup in one place: mail, media, row-level security, the queue and Telescope, each ok, n/a locally or with its fix, plus the steps only a person can do; operators see the app's own rows. MCP reads it as `workspace_setup_read` (settings.write). A fresh local install shows nothing red.
@@ -12,6 +14,10 @@
 
 ### Changed
 
+- **tey/standards 0.35.2, with the Refactoring UI, RLS and tenant rules on.** `standards:check` enforces 30 more rules (one primary action, quiet links, server labels, confirmed destructive actions, the hand-rolled list, card, description-list and error checks, layout rhythm, `rls.*`, `tenant.*`, `browser.accessible`, `vue.unbound-input`, Nightwatch schedule sampling), with an empty allowlist.
+- **Tests serve requests under RLS locally too.** `.env.testing` names a runtime role (`starter_testing_runtime`) that doesn't own the tables, as CI and production do; a run without one refuses to start instead of serving as the owner.
+- **The permission cache uses the app's cache store** (was `array`), so a request reads one cache entry instead of five permission and role queries. Every role and permission write refreshes it (#122).
+- **Pest 5.4.** The first `composer test` in a fresh checkout no longer fails with TIA's `flock()` error (#141).
 - **CI actions on Node 24.** checkout v7.0.1, setup-node v7.2.0, upload-artifact v7.0.2 and cache v6.1.0, each pinned to its commit, replace the Node 20 v4 actions in CI and the standards nightly report.
 - **tey/kit 0.51.3 and tey/standards 0.14.** Settings → Setup's queue rows (Timeout, Prune, Worker and jobs) come from standards' queue report, the same checks `standards:preflight` runs; the worker timeout and Flex default to the documented worker (85 seconds, flex).
 - **tey/kit 0.51 and tey/concierge 0.12: plain table names.** Concierge's tables become memberships, membership_scopes, ownerships, invitations, account_statuses and owner_invitations; connections becomes mcp_connections and entitlements workspace_entitlements. The packages' own migrations rename them, rows and keys intact. The kit's re-pinned pages are re-taken (heavier auth headings, designed 404, search, no-workspace, security, invitation and People states), and the guest card heading follows them. The build needs `micromark`, `micromark-extension-gfm` and `dompurify` (added).
@@ -19,6 +25,8 @@
 
 ### Fixed
 
+- **A first deploy's migrate runs with `DB_RUNTIME_*` still empty.** An empty `DB_RUNTIME_USERNAME`, as `.env.production.example` ships it until the runtime role exists, now counts as unset, so the runtime connection logs in as the owner, as documented; before, it logged in with no user, and the first migrate failed once the permission migration cleared its cache on the database store.
+- **Rebuilding `docs/mcp-capabilities.json` keeps recorded gaps.** `php bin/mcp-capabilities.php` kept only the served tools, so it dropped the `generated.<unit>.<name>` entry (`status: "missing"`) and `uiOnly` exceptions `standards:make` writes, which rule 55 reads. The vendored schema is re-copied from tey/standards 0.35.2, which describes both.
 - **`composer setup` runs on a fresh orb.** `.agents/setup` gives the orb's `root` role CREATEROLE (still not a superuser), so setup can create the row-level-security runtime role, as Herd's superuser already can.
 - **The sign-in page loads 40% less JavaScript.** Builds run the kit's `kitImports` rewrite too (tey/kit 0.51.2 does it itself, so the local override is gone), so kit components split per file instead of one shared chunk every page loaded; the sign-in page no longer pulls the editor or the table. Mobile Lighthouse 66 to 93, blocking time 1,770 to 250 ms (docs/perf-results.md).
 - **Nightwatch no longer bills for the cache's own SQL.** Queries on the `cache`, `cache_locks` and `telescope_*` tables are dropped and cache events are ignored by default (`NIGHTWATCH_IGNORE_CACHE_EVENTS=false` to keep them); other queries, jobs, requests and exceptions are kept.

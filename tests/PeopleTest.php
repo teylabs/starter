@@ -91,9 +91,9 @@ test('the owner sees the members and the pending invitations', function () {
     $this->getJson('/@alpha/settings/people?sort=-name')->assertJsonPath('table.rows.0.member.name', 'Viewer')->assertJsonPath('table.sort.direction', 'desc');
     $this->getJson('/@alpha/settings/people?sort=password')->assertStatus(400);
 
-    // The section is listed on the settings landing page, in the Workspace group, between General and Connections.
+    // The section is listed on the settings landing page, in the Workspace group, after General and Email sending.
     $keys = array_column($this->get('/@alpha/settings', peopleInertia())->json('props.groups.0.sections'), 'key');
-    expect($keys)->toBe(['general', 'email', 'people', 'setup']);
+    expect($keys)->toBe(['general', 'email', 'people', 'connections', 'setup']);
 });
 test('a viewer is refused and does not see the section', function () {
     require dirname(__DIR__).'/database/fixture.php';

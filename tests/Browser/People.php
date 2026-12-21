@@ -47,7 +47,7 @@ it('lists people in tabs with search, a row menu and the invite dialog', functio
         $page->assertPresent('[data-tab="members"][aria-current="page"]')->assertSee('Vera Viewer');
 
         // The invite dialog: Form + FormActions; the invitation lands, the dialog closes and the server count moves.
-        $page->click('[data-invite]')->assertPresent('[data-form-modal]')->assertSee('Invite member');
+        $page->click('[data-header-action="primary"]')->assertPresent('[data-form-modal]')->assertSee('Invite member');
         $page->type('#invite-email', 'new.person@example.test')->click('[data-form-submit]');
         $page->assertMissing('[data-form-modal]');
         expect($count('invitations'))->toBe('1');
@@ -65,7 +65,7 @@ it('lists people in tabs with search, a row menu and the invite dialog', functio
         $page->assertSee('Vera Viewer')->assertDontSee('Walt Watcher');
         expect(urldecode((string) $page->script('() => window.location.search')))->toBe('?filter[search]=vera');
         $page->clear('[data-table-search]')->type('[data-table-search]', 'nobody');
-        $page->assertSee('No members match')->assertPresent('[data-clear-search]');
+        $page->assertPresent('[data-empty="no-results"]')->assertSee('No results for')->assertPresent('[data-clear-search]');
         $page->click('[data-clear-search]')->assertSee('Walt Watcher');
 
         // The row menu: the owner has none; the viewer's Change role is inline and opens a dialog, Remove is in the menu and confirms first.

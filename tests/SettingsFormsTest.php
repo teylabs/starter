@@ -116,7 +116,7 @@ test('every registered settings section is an inertia page whose component exist
         }
     }
     expect($checked)->toContain('general');
-    expect($checked)->not->toContain('connections');
+    expect($checked)->toContain('connections');
     expect($checked)->toContain('people');
 });
 test('button labels are specific verbs never submit ok or save changes', function () {

@@ -50,7 +50,7 @@ it('opens, validates, submits and closes the form modals over People', function 
         $count = fn (string $tab): string => (string) $page->script('() => document.querySelector(`[data-tab="'.$tab.'"] [data-tab-count]`).textContent.trim()');
 
         // Opening: the modal is over People, at its own URL, with focus in the first field.
-        $page->click('[data-invite]')->assertPresent('[data-form-modal]')->assertPathIs('/settings/people/invitations')->assertSee('Invite member');
+        $page->click('[data-header-action="primary"]')->assertPresent('[data-form-modal]')->assertPathIs('/settings/people/invitations')->assertSee('Invite member');
         // Focus moves twice as the modal opens: the panel puts it in the first field, the package's trap moves it to Close when the enter animation ends, and the
         // panel takes it back. A fixed pause lands inside that window on a busy machine, so this retries (the plugin's waiting assertion) until the enter animation
         // has finished (a looping spinner never does) and focus has settled in the field.
@@ -79,7 +79,7 @@ it('opens, validates, submits and closes the form modals over People', function 
         modalsSettled($page);
 
         // Success closes the modal and People refreshes (the invitation count moves).
-        $page->click('[data-invite]')->assertPresent('[data-form-modal]');
+        $page->click('[data-header-action="primary"]')->assertPresent('[data-form-modal]');
         $page->type('#invite-email', 'new.person@example.test')->click('[data-form-submit]');
         $page->assertMissing('[data-form-modal]');
         modalsWaitForPath($page, '/settings/people');
@@ -95,7 +95,7 @@ it('opens, validates, submits and closes the form modals over People', function 
         expect($page->script('() => location.pathname'))->toBe('/settings/people');
 
         // On a phone a small form modal is a bottom sheet: full width, its bottom on the viewport's bottom, rounded on top only.
-        $page->resize(390, 844)->navigate('/settings/people')->click('[data-invite]')->assertPresent('[data-form-modal]');
+        $page->resize(390, 844)->navigate('/settings/people')->click('[data-header-action="primary"]')->assertPresent('[data-form-modal]');
         $page->script('() => new Promise((resolve) => setTimeout(() => resolve(true), 600))');
         $sheet = $page->script('() => { const panel = document.querySelector("[data-form-modal]").closest(".im-modal-content"); const r = panel.getBoundingClientRect(); const s = getComputedStyle(panel); return { left: Math.round(r.left), right: Math.round(r.right), bottom: Math.round(r.bottom), viewport: window.innerHeight, clientWidth: panel.closest(".im-modal-container").clientWidth, topRadius: s.borderTopLeftRadius, bottomRadius: s.borderBottomLeftRadius, scrolls: document.documentElement.scrollWidth <= window.innerWidth }; }');
         expect([$sheet['left'], $sheet['right'], $sheet['bottom']])->toBe([0, $sheet['clientWidth'], $sheet['viewport']]);

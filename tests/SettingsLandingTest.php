@@ -30,26 +30,27 @@ test('the landing page lists the registered sections in order', function () {
     $general = ['key' => 'general', 'label' => 'General', 'description' => 'The workspace display name and timezone.', 'icon' => 'sliders-horizontal', 'keywords' => ['name', 'rename', 'timezone', 'locale', 'details'], 'badge' => null, 'url' => '/settings/general'];
     $email = ['key' => 'email', 'label' => 'Email sending', 'description' => 'The sender name, from address and reply-to of mail from this workspace.', 'icon' => 'mail', 'keywords' => ['smtp', 'sender', 'from', 'reply-to', 'domain', 'notifications'], 'badge' => null, 'url' => '/settings/email'];
     $people = ['key' => 'people', 'label' => 'People', 'description' => 'Who belongs to this workspace, their roles, and who is invited.', 'icon' => 'users', 'keywords' => ['members', 'invite', 'team', 'roles', 'users', 'permissions'], 'badge' => null, 'url' => '/settings/people'];
+    $agents = ['key' => 'connections', 'label' => 'Agent Integration', 'description' => 'Connect agents like Claude or ChatGPT to this workspace.', 'icon' => 'plug', 'keywords' => ['mcp', 'api', 'agent', 'agents', 'token', 'oauth', 'claude', 'chatgpt', 'assistant', 'integration'], 'badge' => null, 'url' => '/settings/connections'];
     $setup = ['key' => 'setup', 'label' => 'Setup', 'description' => 'What is set up, what is missing, and how to fix each: mail, media, security and the queue.', 'icon' => 'gauge', 'keywords' => ['status', 'health', 'configuration', 'queue', 'storage', 'checklist'], 'badge' => null, 'url' => '/settings/setup'];
     $this->get('/@alpha/settings', settingsLandingInertia())->assertOk()->assertJsonPath('component', 'Workspace/Sections/Index/Page')
         // One "Workspace" group for the workspace's sections (a group never repeats a lone item's label); each carries its lucide icon.
-        ->assertJsonPath('props.groups', [['label' => 'Workspace', 'sections' => [$general, $email, $people, $setup]]]);
+        ->assertJsonPath('props.groups', [['label' => 'Workspace', 'sections' => [$general, $email, $people, $agents, $setup]]]);
 
     // A provider registers a section with a group and an order, not a nav item; a lower order comes first, and a new group appears in place.
     app(Registry::class)->settingsSection('workspace', 'billing', 'Billing', 'Plan and invoices.', null, 'Account', -50, 'credit-card')->settingsSection('workspace', 'owner-only', 'Owner only', 'Needs write access.', 'settings.write', 'Workspace', 30);
     $this->get('/@alpha/settings', settingsLandingInertia())->assertOk()
         ->assertJsonPath('props.groups.0.label', 'Account')->assertJsonPath('props.groups.0.sections.0.url', '/settings/billing')->assertJsonPath('props.groups.0.sections.0.icon', 'credit-card')
-        ->assertJsonPath('props.groups.1.label', 'Workspace')->assertJsonPath('props.groups.1.sections.3.label', 'Owner only');
+        ->assertJsonPath('props.groups.1.label', 'Workspace')->assertJsonPath('props.groups.1.sections.4.label', 'Owner only');
 
     // A section registered without an icon carries the generic one.
     app(Registry::class)->settingsSection('workspace', 'plain', 'Plain', 'No icon given.', null, 'Workspace', 40);
-    $this->get('/@alpha/settings', settingsLandingInertia())->assertJsonPath('props.groups.1.sections.4.icon', 'settings');
+    $this->get('/@alpha/settings', settingsLandingInertia())->assertJsonPath('props.groups.1.sections.5.icon', 'settings');
 
     // The registered sections are listed by what the user may open: a viewer cannot write settings.
     $this->postJson('/logout')->assertNoContent();
     settingsLandingSignIn(3);
     $this->get('/@alpha/settings', settingsLandingInertia())->assertOk()
-        ->assertJsonPath('props.groups.1.sections', [$general, $email, ['key' => 'plain', 'label' => 'Plain', 'description' => 'No icon given.', 'icon' => 'settings', 'keywords' => [], 'badge' => null, 'url' => '/settings/plain']])->assertJsonCount(2, 'props.groups');
+        ->assertJsonPath('props.groups.1.sections', [$general, $email, $agents, ['key' => 'plain', 'label' => 'Plain', 'description' => 'No icon given.', 'icon' => 'settings', 'keywords' => [], 'badge' => null, 'url' => '/settings/plain']])->assertJsonCount(2, 'props.groups');
 });
 test('each section has its own page in both url forms', function () {
     require dirname(__DIR__).'/database/fixture.php';
@@ -58,8 +59,7 @@ test('each section has its own page in both url forms', function () {
         $this->get($path, settingsLandingInertia())->assertOk()->assertJsonPath('component', 'Workspace/Settings/General/Page');
     }
 
-    // The AI assistants page is hidden until the connection rework (see McpTransportTest).
-    // The AI assistants page keeps its routes (it is only hidden: a 404 until kit.mcp.ui is on).
+    // Agent Integration answers in both url forms too (McpTransportTest covers the page itself).
     expect(Route::has('workspaces.connections.index') && Route::has('short.workspaces.connections.index'))->toBeTrue();
     expect(route('workspaces.connections.index', ['workspace' => 'alpha']))->toEndWith('/@alpha/settings/connections');
 
@@ -101,7 +101,7 @@ test('a section page carries the sidebar with the current section marked', funct
         $nav = $this->get($path, settingsLandingInertia())->assertOk()->json('props.layout.navigation');
         expect($nav)->toHaveCount(1);
         expect($nav[0]['label'])->toBe('Workspace');
-        expect(array_map(fn (array $item): array => [$item['label'], $item['current']], $nav[0]['items']))->toBe([['General', true], ['Email sending', false], ['People', false], ['Setup', false]]);
+        expect(array_map(fn (array $item): array => [$item['label'], $item['current']], $nav[0]['items']))->toBe([['General', true], ['Email sending', false], ['People', false], ['Agent Integration', false], ['Setup', false]]);
         expect($nav[0]['items'][0]['icon'])->toBe('sliders-horizontal');
     }
     $this->get('/settings', settingsLandingInertia())->assertJsonPath('props.layout.navigation', []);

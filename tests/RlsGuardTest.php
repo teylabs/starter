@@ -3,6 +3,7 @@
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\Process\Process;
 use Tey\Kit\Features\Workspaces\Rls;
 
 test('row-level security is on and every workspace table is protected or listed with its reason', function () {
@@ -64,5 +65,21 @@ test('the runtime role sees only the current workspace\'s rows and cannot write 
                 }
             }
         }
+    }
+});
+test('a test run without a separate runtime role refuses to start', function () {
+    if (config('database.default') !== 'pgsql') {
+        $this->markTestSkipped('The runtime role is PostgreSQL only.');
+    }
+    // tests/environment.php in a child, as a run's bootstrap: TEST_TOKEN unset, so it touches no worker storage.
+    $boot = fn (array $env): Process => tap(new Process([PHP_BINARY, '-r', 'require "tests/environment.php"; echo "booted";'], base_path(), ['TEST_TOKEN' => false, ...$env]))->run();
+
+    // The run's own environment boots (the control), so a refusal below is the guard and not a broken child.
+    expect($boot([])->getOutput())->toBe('booted');
+    foreach (['missing' => '', 'the table owner' => (string) getenv('DB_USERNAME')] as $case => $role) {
+        $process = $boot(['DB_RUNTIME_USERNAME' => $role]);
+        expect($process->getExitCode())->toBe(2, $case);
+        expect($process->getOutput())->toBe('', $case);
+        expect($process->getErrorOutput())->toContain('The tests need DB_RUNTIME_USERNAME');
     }
 });

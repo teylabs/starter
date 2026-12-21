@@ -81,7 +81,7 @@ test('registry contributions match the released wiring', function () {
 
     // The route seams, read from each route's own declaration rather than a stored table: every workspace page under `/@{workspace}` is signed in,
     // active and resolves its workspace (a bare `/@{workspace}/dashboard` is the short redirect to it, open to any method); the chooser is at
-    // /me/workspaces, and the old /workspaces URLs still answer, signed in, to redirect.
+    // /me/workspaces, signed in; the old /workspaces URLs are not registered (kit.legacy_redirects is off).
     $workspacePages = 0;
     foreach (Route::getRoutes() as $route) {
         if (! str_starts_with($route->uri(), '@{workspace}') || $route->uri() === '@{workspace}/dashboard') {
@@ -91,11 +91,10 @@ test('registry contributions match the released wiring', function () {
         expect($route->gatherMiddleware())->toContain('auth:web', 'concierge.active', ResolveWorkspace::class);
     }
     expect($workspacePages)->toBeGreaterThan(0);
-    foreach (['me/workspaces', 'workspaces', 'workspaces/{workspace}/{path?}'] as $uri) {
-        $route = Route::getRoutes()->match(Request::create('/'.str_replace(['{workspace}', '/{path?}'], ['1', ''], $uri)));
-        expect($route->uri())->toBe($uri);
-        expect($route->gatherMiddleware())->toContain('auth:web', 'concierge.active');
-    }
+    $route = Route::getRoutes()->match(Request::create('/me/workspaces'));
+    expect($route->uri())->toBe('me/workspaces');
+    expect($route->gatherMiddleware())->toContain('auth:web', 'concierge.active');
+    expect(Route::has('workspaces'))->toBeFalse();
 });
 /** @param list<string> $legacy the template ids the database recorded */
 function featureSeamsAssertKeptOnUpgrade(array $legacy): void
@@ -118,9 +117,9 @@ function featureSeamsAssertKeptOnUpgrade(array $legacy): void
         }
     }
     // Since kit 0.18 each adopted feature's migrations load from the package: the 32 baselines, the three 0.18 renames, 0.24's two signed-in device migrations,
-    // 0.39's flag and tag tables, 0.43's two renames (kit_meta to app_meta, and the tag tables), and 0.51's two renames (mcp_connections, workspace_entitlements) and workspace_secrets, and by 0.105 four more (the MCP connection workspaces table, all_workspaces and timestamps on mcp_connections, and domain_added_at).
+    // 0.39's flag and tag tables, 0.43's two renames (kit_meta to app_meta, and the tag tables), and 0.51's two renames (mcp_connections, workspace_entitlements) and workspace_secrets, and by 0.105 four more (the MCP connection workspaces table, all_workspaces and timestamps on mcp_connections, and domain_added_at), and 0.167's shared_local on workspace_mail_identities.
     $kit = array_map(fn (string $path): string => basename($path, '.php'), array_merge(...array_map(fn (string $feature): array => glob(base_path('vendor/tey/kit/database/migrations/'.$feature.'/*.php')), config('kit.features'))));
-    expect($kit)->toHaveCount(notesAdopted() ? 48 : 47);
+    expect($kit)->toHaveCount(notesAdopted() ? 49 : 48);
     expect(array_diff($kit, $ran))->toBe([]);
     expect(app(Kernel::class)->call('migrate', ['--force' => true]))->toBe(0);
     expect(DB::table('migrations')->orderBy('id')->pluck('migration')->all())->toBe($ran);
