@@ -47,7 +47,15 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
     private static function redactValue(mixed $value): mixed
     {
         if (is_string($value)) {
+            $trimmed = ltrim($value);
+            if (($trimmed[0] ?? '') === '{' || ($trimmed[0] ?? '') === '[') {
+                $decoded = json_decode($trimmed, true);
+                if (is_array($decoded)) {
+                    return (string) json_encode(self::redactValue($decoded));
+                }
+            }
             $keys = implode('|', array_map(fn (string $key): string => preg_quote($key, '/'), self::SECRET_KEYS));
+            $value = (string) preg_replace('/((?:%3F|%26)(?:'.$keys.')%3D)(?:(?!%26)[^&#\s"\'])*/i', '$1********', $value);
 
             return (string) preg_replace('/([?&](?:'.$keys.')=)[^&#\s"\']*/i', '$1********', $value);
         }

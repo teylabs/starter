@@ -41,6 +41,17 @@ test('telescope stores no redirect secrets, session values, oauth tokens or nest
     expect($redirect->content['session'])->toHaveKeys(['_token', 'login_web_abc', 'url']);
     expect($redirect->content['payload']['user']['profile']['name'])->toBe('Ada');
     expect($oauth->content['response']['expires_in'])->toBe(3600);
+
+    $nested = $entry(EntryType::REQUEST, [
+        'uri' => '/login?intended='.urlencode('https://app.test/cb?code=n3sted&state=st8&page=3'),
+        'response' => '[{"password":"arr4y","name":"Bo"}]',
+    ]);
+    $stored = json_encode($nested->content);
+    foreach (['n3sted', 'st8', 'arr4y'] as $secret) {
+        expect($stored)->not->toContain($secret);
+    }
+    expect($nested->content['uri'])->toContain('page%3D3');
+    expect($nested->content['response'])->toContain('Bo');
 });
 
 test('in production telescope keeps the steady-state entries and drops the rest and the cache SQL', function () {
