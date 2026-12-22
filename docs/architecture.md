@@ -7,7 +7,7 @@ The template is a Laravel host application built on [tey/kit](https://github.com
 | Package | Job |
 | --- | --- |
 | `tey/kit` (0.48) | The features (core, workspaces, access, settings, shell, session-ui, workspace-ui, mcp), their migrations and shared components (loaded from the package), and `kit:scaffold`, which writes a feature's pages once. |
-| `tey/concierge` (^0.7.4) | Workspace membership, ownership, account state and tenant/member invitations, with its own migrations, and `concierge:owners`. |
+| `tey/concierge` (^0.20) | Workspace membership, ownership, account state and tenant/member invitations (its tables `workspace_memberships`, `workspace_ownerships`, `member_invitations`, `user_statuses` and `owner_invitations`), with its own migrations, and `concierge:owners`. Since kit 0.170 it also runs the workspace switch tasks and the row-level security runtime the kit configures from `kit.tenancy.rls`. |
 | `spatie/laravel-multitenancy` | The current workspace (tenant) context. |
 | `spatie/laravel-permission` (via Concierge) | Roles within a workspace. |
 | `spatie/laravel-settings` | Typed per-workspace settings (`WorkspaceSettings`). Its cache is off: it caches serialized objects. |
