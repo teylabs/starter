@@ -62,6 +62,23 @@ test('telescope stores no redirect secrets, session values, oauth tokens or nest
         expect($stored)->not->toContain($secret);
     }
     expect($escaped->content['message'])->toContain('page=1');
+
+    $keys = $entry(EntryType::CLIENT_REQUEST, [
+        'uri' => 'https://s3.test/f.pdf?X-Amz-Signature=s3sig&apikey=k3y&v=2',
+        'headers' => ['x-api-key' => 'h3ader', 'accept' => 'application/json'],
+    ]);
+    $stored = json_encode($keys->content);
+    foreach (['s3sig', 'k3y', 'h3ader'] as $secret) {
+        expect($stored)->not->toContain($secret);
+    }
+    expect($keys->content['uri'])->toContain('v=2');
+    expect($keys->content['headers']['accept'])->toBe('application/json');
+
+    $query = fn (string $sql): IncomingEntry => tap(IncomingEntry::make(['sql' => $sql, 'slow' => true]), fn (IncomingEntry $e) => $e->type(EntryType::QUERY));
+    expect(TelescopeServiceProvider::keeps($query('update "sessions" set "payload" = \'abc\''), true))->toBeFalse();
+    expect(TelescopeServiceProvider::keeps($query('update "users" set "remember_token" = \'r3m\''), true))->toBeFalse();
+    expect(TelescopeServiceProvider::keeps($query('update "users" set "password" = \'$2y$h\''), true))->toBeFalse();
+    expect(TelescopeServiceProvider::keeps($query('select * from "users" where "id" = 1'), true))->toBeTrue();
 });
 
 test('in production telescope keeps the steady-state entries and drops the rest and the cache SQL', function () {

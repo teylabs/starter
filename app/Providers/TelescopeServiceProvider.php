@@ -27,6 +27,7 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
     private const array SECRET_KEYS = [
         '_token', 'password', 'password_confirmation', 'current_password', 'token', 'access_token', 'refresh_token', 'id_token',
         'client_secret', 'secret', 'code', 'recovery_code', 'state', 'signature', 'api_key', 'two_factor_secret',
+        'apikey', 'api-key', 'x-api-key', 'x-amz-signature', 'x-amz-credential', 'x-amz-security-token', 'remember_token',
     ];
 
     /**
@@ -71,7 +72,12 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
     /** Whether Telescope stores an entry; everything is true where every entry is recorded, except the cache's and Telescope's own SQL. */
     public static function keeps(IncomingEntry $entry, bool $everything): bool
     {
-        if ($entry->type === EntryType::QUERY && preg_match('/\b(?:from|into|update)\s+"?(?:cache|cache_locks|telescope_\w+)"?(?=[\s(;]|$)/i', (string) ($entry->content['sql'] ?? '')) === 1) {
+        $sql = (string) ($entry->content['sql'] ?? '');
+        if ($entry->type === EntryType::QUERY && preg_match('/\b(?:from|into|update)\s+"?(?:cache|cache_locks|sessions|telescope_\w+)"?(?=[\s(;]|$)/i', $sql) === 1) {
+            return false;
+        }
+        // Telescope writes the bound values into the stored SQL, so a query naming a credential column is never kept.
+        if ($entry->type === EntryType::QUERY && preg_match('/\b"?(?:password|remember_token|two_factor_secret|two_factor_recovery_codes|token)"?\b/i', $sql) === 1) {
             return false;
         }
 
