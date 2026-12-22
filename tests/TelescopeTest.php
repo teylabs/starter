@@ -21,6 +21,28 @@ test('only an operator opens telescope, never a workspace owner by email', funct
     expect((string) file_get_contents(app_path('Providers/TelescopeServiceProvider.php')))->not->toMatch('/[\w.+-]+@[\w-]+\.[\w.]+/', 'no addresses in the gate');
 });
 
+test('telescope stores no redirect secrets, session values, oauth tokens or nested passwords', function () {
+    $entry = fn (string $type, array $content): IncomingEntry => TelescopeServiceProvider::redact(tap(IncomingEntry::make($content), fn (IncomingEntry $e) => $e->type($type)));
+
+    $redirect = $entry(EntryType::REQUEST, [
+        'uri' => '/auth/callback?state=st4te&code=c0de&page=2',
+        'response' => 'Redirected to https://app.test/invite?signature=s1gned&expires=99',
+        'session' => ['_token' => 'csrf', 'login_web_abc' => 7, 'url' => ['intended' => '/home']],
+        'payload' => ['user' => ['profile' => ['password' => 'hunter2', 'name' => 'Ada']], 'items' => [['token' => 't0k']]],
+    ]);
+    $oauth = $entry(EntryType::CLIENT_REQUEST, ['response' => ['access_token' => 'at', 'refresh_token' => 'rt', 'id_token' => 'it', 'expires_in' => 3600]]);
+
+    $stored = json_encode([$redirect->content, $oauth->content]);
+    foreach (['st4te', 'c0de', 's1gned', 'csrf', 'hunter2', 't0k', '"at"', '"rt"', '"it"', '/home'] as $secret) {
+        expect($stored)->not->toContain($secret);
+    }
+    expect($redirect->content['uri'])->toContain('page=2');
+    expect($redirect->content['response'])->toContain('expires=99');
+    expect($redirect->content['session'])->toHaveKeys(['_token', 'login_web_abc', 'url']);
+    expect($redirect->content['payload']['user']['profile']['name'])->toBe('Ada');
+    expect($oauth->content['response']['expires_in'])->toBe(3600);
+});
+
 test('in production telescope keeps the steady-state entries and drops the rest and the cache SQL', function () {
     $entry = fn (string $type, array $content): IncomingEntry => tap(IncomingEntry::make($content), fn (IncomingEntry $e) => $e->type($type));
 

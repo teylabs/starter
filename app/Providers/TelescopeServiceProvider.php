@@ -20,7 +20,45 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
     public function register(): void
     {
         $this->hideSensitiveRequestDetails();
-        Telescope::filter(fn (IncomingEntry $entry): bool => self::keeps($entry, ! $this->app->isProduction() || (bool) config('telescope.log_everything')));
+        Telescope::filter(fn (IncomingEntry $entry): bool => self::keeps(self::redact($entry), ! $this->app->isProduction() || (bool) config('telescope.log_everything')));
+    }
+
+    /** Keys whose value is a secret wherever it sits: a nested JSON body, an OAuth token response, or a URL's query. */
+    private const array SECRET_KEYS = [
+        '_token', 'password', 'password_confirmation', 'current_password', 'token', 'access_token', 'refresh_token', 'id_token',
+        'client_secret', 'secret', 'code', 'recovery_code', 'state', 'signature', 'api_key', 'two_factor_secret',
+    ];
+
+    /**
+     * Telescope hides request parameters only at the exact top-level paths it is given, so this redacts the whole entry before it
+     * is stored: secret keys at any depth, the same keys in any URL query (a redirect's OAuth state, a signed link), and every
+     * session value, which keeps the session's keys only.
+     */
+    public static function redact(IncomingEntry $entry): IncomingEntry
+    {
+        if (is_array($entry->content['session'] ?? null)) {
+            $entry->content['session'] = array_map(fn (): string => '********', $entry->content['session']);
+        }
+        $entry->content = self::redactValue($entry->content);
+
+        return $entry;
+    }
+
+    private static function redactValue(mixed $value): mixed
+    {
+        if (is_string($value)) {
+            $keys = implode('|', array_map(fn (string $key): string => preg_quote($key, '/'), self::SECRET_KEYS));
+
+            return (string) preg_replace('/([?&](?:'.$keys.')=)[^&#\s"\']*/i', '$1********', $value);
+        }
+        if (! is_array($value)) {
+            return $value;
+        }
+        foreach ($value as $key => $item) {
+            $value[$key] = is_string($key) && in_array(strtolower($key), self::SECRET_KEYS, true) && $item !== null ? '********' : self::redactValue($item);
+        }
+
+        return $value;
     }
 
     /** Whether Telescope stores an entry; everything is true where every entry is recorded, except the cache's and Telescope's own SQL. */
