@@ -30,7 +30,8 @@ return [
     // Row-level security is on by default on PostgreSQL (tey/kit docs/rls.md): every table with a workspace_id is protected unless listed here with its
     // reason. The kit's own list first (Concierge's membership tables and the permission tables), then: audit_events keeps rows with no workspace, user_state
     // uses workspace 0, workspace_mail_identities is read by invitation mail before a workspace is entered, connections is read at OAuth consent, and
-    // mcp_runs is read before a workspace is entered, and mcp_intents (keyed by connection, with its workspace since kit 0.76) is pruned outside any workspace. Set KIT_RLS=false only for a database that can't run it.
+    // mcp_runs is read before a workspace is entered, mcp_intents (keyed by connection, with its workspace since kit 0.76) is pruned outside any workspace, and
+    // Telescope's tables are written by its recorder whatever workspace a request is in. Set KIT_RLS=false only for a database that can't run it.
     'tenancy' => [
         'rls' => [
             // bin/kit-parity.sh reads this file with plain PHP, where env() doesn't exist.
@@ -41,6 +42,7 @@ return [
                 'workspace_memberships', 'membership_scopes', 'workspace_ownerships', 'member_invitations', 'owner_invitations',
                 'roles', 'model_has_roles', 'model_has_permissions',
                 'audit_events', 'user_state', 'workspace_mail_identities', 'mcp_connections', 'mcp_connection_workspaces', 'mcp_runs', 'mcp_intents',
+                'telescope_entries', 'telescope_entries_tags', 'telescope_monitoring',
             ],
         ],
     ],

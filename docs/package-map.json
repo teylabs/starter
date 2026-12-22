@@ -63,8 +63,8 @@
     },
     {
       "package": "tey/concierge",
-      "constraint": "^0.7.4",
-      "locked": "v0.7.4",
+      "constraint": "^0.20.4",
+      "locked": "v0.20.4",
       "state": "executed-focused"
     },
     {
