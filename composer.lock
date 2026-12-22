@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ff0a6f8ca4e4182199a9c45a2ba1b770",
+    "content-hash": "f8e89105c160dc701b5f17b9f3f7faa1",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -10822,16 +10822,16 @@
         },
         {
             "name": "tey/concierge",
-            "version": "v0.12.1",
+            "version": "v0.20.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/concierge.git",
-                "reference": "bccc89b1a84c09d51165a0fb6141223ec7df75ad"
+                "reference": "98b9f3cc1c8430164a62398c186b0cadf9a1462e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/concierge/zipball/bccc89b1a84c09d51165a0fb6141223ec7df75ad",
-                "reference": "bccc89b1a84c09d51165a0fb6141223ec7df75ad",
+                "url": "https://api.github.com/repos/teylabs/concierge/zipball/98b9f3cc1c8430164a62398c186b0cadf9a1462e",
+                "reference": "98b9f3cc1c8430164a62398c186b0cadf9a1462e",
                 "shasum": ""
             },
             "require": {
@@ -10847,6 +10847,7 @@
                 "laravel/boost": "^2.10",
                 "laravel/fortify": "^1.41",
                 "laravel/mcp": "^1.1",
+                "laravel/pennant": "^1.28",
                 "laravel/pint": "^1.27",
                 "laravel/sanctum": "^4.3",
                 "nunomaduro/collision": "^8.9",
@@ -10857,8 +10858,15 @@
                 "phpstan/extension-installer": "^1.4",
                 "phpstan/phpstan-deprecation-rules": "^2.0",
                 "phpstan/phpstan-phpunit": "^2.0",
+                "spatie/laravel-activitylog": "^5.1",
+                "spatie/laravel-multitenancy": "^4.2",
                 "spatie/laravel-typescript-transformer": "^3.3",
                 "spatie/typescript-transformer": "^3.3"
+            },
+            "suggest": {
+                "laravel/pennant": "Flushes feature flags when the current workspace changes (Tenancy\\Tasks\\FlushFeatureCacheTask).",
+                "spatie/laravel-activitylog": "Records Concierge's events and every sign-in and sign-out in the concierge log.",
+                "spatie/laravel-multitenancy": "Makes a workspace the current tenant and runs tenant-aware jobs inside its row-level security."
             },
             "type": "library",
             "extra": {
@@ -10916,7 +10924,7 @@
             ],
             "support": {
                 "issues": "https://github.com/teylabs/concierge/issues",
-                "source": "https://github.com/teylabs/concierge/tree/v0.12.1"
+                "source": "https://github.com/teylabs/concierge/tree/v0.20.4"
             },
             "funding": [
                 {
@@ -10924,21 +10932,21 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-27T02:44:16+00:00",
-            "published-time": "2026-11-27T02:44:42+00:00"
+            "time": "2026-12-21T14:13:09+00:00",
+            "published-time": "2026-12-21T14:13:18+00:00"
         },
         {
             "name": "tey/kit",
-            "version": "v0.167.0",
+            "version": "v0.171.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/kit.git",
-                "reference": "557a1e3805fbfb703e3c58937d69af63b489f4cd"
+                "reference": "ddcad3df20a5ff3efda72c6c2c5f5012bf2e16ca"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/kit/zipball/557a1e3805fbfb703e3c58937d69af63b489f4cd",
-                "reference": "557a1e3805fbfb703e3c58937d69af63b489f4cd",
+                "url": "https://api.github.com/repos/teylabs/kit/zipball/ddcad3df20a5ff3efda72c6c2c5f5012bf2e16ca",
+                "reference": "ddcad3df20a5ff3efda72c6c2c5f5012bf2e16ca",
                 "shasum": ""
             },
             "require": {
@@ -10973,7 +10981,7 @@
                 "spatie/typescript-transformer": "^3.3",
                 "symfony/event-dispatcher-contracts": "^3.5",
                 "symfony/polyfill-php83": "^1.32",
-                "tey/concierge": "^0.14.1",
+                "tey/concierge": "^0.20",
                 "tey/standards": "^0.33"
             },
             "suggest": {
@@ -11002,7 +11010,7 @@
             "description": "Feature kit for tenant-aware Laravel apps, built for the Tey Labs fleet.",
             "support": {
                 "issues": "https://github.com/teylabs/kit/issues",
-                "source": "https://github.com/teylabs/kit/tree/v0.167.0"
+                "source": "https://github.com/teylabs/kit/tree/v0.171.5"
             },
             "funding": [
                 {
@@ -11010,8 +11018,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-19T23:21:31+00:00",
-            "published-time": "2026-12-19T23:21:38+00:00"
+            "time": "2026-12-21T20:37:54+00:00",
+            "published-time": "2026-12-21T20:38:01+00:00"
         },
         {
             "name": "tey/mod",

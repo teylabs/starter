@@ -260,6 +260,8 @@ test('the shell and layout run within a query budget and checks run once per req
     require dirname(__DIR__).'/database/fixture.php';
     viewModelStandardSignIn(1);
     $queries = function (string $path): int {
+        // Each measured request starts as a real one does: Concierge's RequestMemo is scoped, and test requests share one app, so drop it first.
+        app()->forgetScopedInstances();
         DB::flushQueryLog();
         DB::enableQueryLog();
         $this->get($path, viewModelStandardInertia())->assertOk();

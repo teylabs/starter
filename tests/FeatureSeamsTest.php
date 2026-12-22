@@ -117,9 +117,9 @@ function featureSeamsAssertKeptOnUpgrade(array $legacy): void
         }
     }
     // Since kit 0.18 each adopted feature's migrations load from the package: the 32 baselines, the three 0.18 renames, 0.24's two signed-in device migrations,
-    // 0.39's flag and tag tables, 0.43's two renames (kit_meta to app_meta, and the tag tables), and 0.51's two renames (mcp_connections, workspace_entitlements) and workspace_secrets, and by 0.105 four more (the MCP connection workspaces table, all_workspaces and timestamps on mcp_connections, and domain_added_at), and 0.167's shared_local on workspace_mail_identities.
+    // 0.39's flag and tag tables, 0.43's two renames (kit_meta to app_meta, and the tag tables), and 0.51's two renames (mcp_connections, workspace_entitlements) and workspace_secrets, and by 0.105 four more (the MCP connection workspaces table, all_workspaces and timestamps on mcp_connections, and domain_added_at), 0.167's shared_local on workspace_mail_identities and 0.171.2's reservation of it (shared_mail_locals).
     $kit = array_map(fn (string $path): string => basename($path, '.php'), array_merge(...array_map(fn (string $feature): array => glob(base_path('vendor/tey/kit/database/migrations/'.$feature.'/*.php')), config('kit.features'))));
-    expect($kit)->toHaveCount(notesAdopted() ? 49 : 48);
+    expect($kit)->toHaveCount(notesAdopted() ? 50 : 49);
     expect(array_diff($kit, $ran))->toBe([]);
     expect(app(Kernel::class)->call('migrate', ['--force' => true]))->toBe(0);
     expect(DB::table('migrations')->orderBy('id')->pluck('migration')->all())->toBe($ran);
@@ -231,6 +231,23 @@ function featureSeamsReleased(bool $withNotes): array
     // kit 0.76 to 0.105: one MCP connection across several workspaces (mcp_connection_workspaces, all_workspaces and timestamps on mcp_connections,
     // workspace_id on mcp_intents) and when a mail identity's custom domain was added.
     $schema = [...$schema, ...json_decode(file_get_contents(__DIR__.'/Fixtures/schema-kit-0.105.json'), true)];
+    // kit 0.167 and 0.171.2: the shared-domain local part a mail identity keeps, unique to it, and every kept one reserved in shared_mail_locals.
+    $schema['workspace_mail_identities']['columns'][] = ['shared_local', 'varchar', 0, null, 0];
+    $schema['workspace_mail_identities']['indexes'][] = [1, 'c', ['shared_local']];
+    sort($schema['workspace_mail_identities']['indexes']);
+    $schema['shared_mail_locals'] = ['columns' => [['local', 'varchar', 1, null, 1], ['created_at', 'datetime', 0, null, 0]], 'indexes' => [[1, 'pk', ['local']]], 'foreign_keys' => []];
+    // Concierge 0.14: when an invitation's mail could not be sent. Concierge 0.20: descriptive names for four of its tables, foreign keys following.
+    $schema['invitations']['columns'][] = ['send_failed_at', 'datetime', 0, null, 0];
+    $descriptive = ['memberships' => 'workspace_memberships', 'ownerships' => 'workspace_ownerships', 'invitations' => 'member_invitations', 'account_statuses' => 'user_statuses'];
+    foreach ($descriptive as $from => $to) {
+        test()->assertArrayHasKey($from, $schema);
+        $schema[$to] = $schema[$from];
+        unset($schema[$from]);
+    }
+    foreach ($schema as $name => $table) {
+        $schema[$name]['foreign_keys'] = array_map(fn (array $key): array => [$key[0], $descriptive[$key[1]] ?? $key[1], ...array_slice($key, 2)], $table['foreign_keys']);
+        sort($schema[$name]['foreign_keys']);
+    }
     ksort($schema);
 
     return $schema;

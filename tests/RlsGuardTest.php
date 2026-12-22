@@ -23,7 +23,9 @@ test('the runtime role sees only the current workspace\'s rows and cannot write 
         $this->markTestSkipped('Row-level security is PostgreSQL only.');
     }
     $previous = DB::getDefaultConnection();
+    // Since kit 0.170 Rls::within() is Concierge's, which reads concierge.tenancy.rls (the kit copies kit.tenancy.rls there at boot), so a run-time switch sets both.
     $previousRls = config('kit.tenancy.rls.connection');
+    $previousConcierge = config('concierge.tenancy.rls.connection');
     try {
         // The probe runs as the migrator, which owns the tables: with a separate runtime role (CI's) the default connection is that role instead.
         if (config('database.connections.pgsql_admin') !== null && config('database.connections.pgsql.username') !== config('database.connections.pgsql_admin.username')) {
@@ -40,7 +42,7 @@ test('the runtime role sees only the current workspace\'s rows and cannot write 
         Rls::within(1, fn () => $owner->table('rls_probe')->insert(['workspace_id' => 1, 'label' => 'one']));
         Rls::within(2, fn () => $owner->table('rls_probe')->insert(['workspace_id' => 2, 'label' => 'two']));
         Rls::grantRuntimeRole($role, 'probe-password', $owner);
-        config(['database.connections.rls_runtime' => ['username' => $role, 'password' => 'probe-password'] + config('database.connections.pgsql'), 'kit.tenancy.rls.connection' => 'rls_runtime']);
+        config(['database.connections.rls_runtime' => ['username' => $role, 'password' => 'probe-password'] + config('database.connections.pgsql'), 'kit.tenancy.rls.connection' => 'rls_runtime', 'concierge.tenancy.rls.connection' => 'rls_runtime']);
         $runtime = DB::connection('rls_runtime');
 
         // The owner the migrations run as is not the role requests run as.
@@ -54,7 +56,7 @@ test('the runtime role sees only the current workspace\'s rows and cannot write 
     } finally {
         // Back to the runtime role and RLS connection, first, before any cleanup that could throw, so later tests in this worker don't run as the table owner.
         DB::setDefaultConnection($previous);
-        config(['kit.tenancy.rls.connection' => $previousRls]);
+        config(['kit.tenancy.rls.connection' => $previousRls, 'concierge.tenancy.rls.connection' => $previousConcierge]);
         // Cleanup covers a setup that failed part-way: whatever the probe created goes, so later tests in this worker start clean.
         DB::purge('rls_runtime');
         if (isset($owner, $role)) {

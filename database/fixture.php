@@ -147,6 +147,9 @@ try {
         'session-ui/0001_01_02_000503_add_user_foreign_key_to_kit_user_state_table.php',
         'settings/0001_01_02_000403_create_workspace_mail_identities_table.php',
         'settings/0001_01_02_000405_add_domain_added_at_to_workspace_mail_identities.php',
+        // kit 0.167's kept shared local part, and 0.171.2's reservation of it (shared_mail_locals, a unique shared_local).
+        'settings/0001_01_02_000406_add_shared_local_to_workspace_mail_identities.php',
+        'settings/0001_01_02_000407_reserve_shared_mail_locals.php',
         'session-ui/0001_01_02_000504_create_kit_account_deletions_table.php',
         'session-ui/0001_01_02_000505_add_finished_at_to_kit_account_deletions_table.php',
         'session-ui/2026_11_14_000506_rename_session_ui_tables.php',
@@ -160,7 +163,9 @@ try {
     }
     // Execute pinned package migrations rather than copying membership/role internals.
     (require base_path('vendor/spatie/laravel-permission/database/migrations/create_permission_tables.php.stub'))->up();
-    foreach (['create_concierge_tables.php', 'create_concierge_user_accounts_table.php', 'create_concierge_tenant_invitations_table.php', 'update_concierge_invitations_with_acceptor.php', 'update_concierge_invitations_with_message.php', 'update_concierge_invitations_with_scope.php', 'update_concierge_tables_to_plain_names.php', 'update_concierge_tenant_invitations_to_owner_invitations.php'] as $migration) {
+    // In migrate's order. Concierge 0.16's signed_in_devices keeps the kit's table, 0.18's stamp does nothing (the kit hands it no tenant tables), and
+    // 0.20 renames memberships, ownerships, invitations and account_statuses to workspace_memberships, workspace_ownerships, member_invitations and user_statuses.
+    foreach (['create_concierge_tables.php', 'create_concierge_user_accounts_table.php', 'create_concierge_tenant_invitations_table.php', 'create_signed_in_devices_table.php', 'stamp_tenant_tables.php', 'update_concierge_invitations_with_acceptor.php', 'update_concierge_invitations_with_message.php', 'update_concierge_invitations_with_scope.php', 'update_concierge_tables_to_plain_names.php', 'update_concierge_tenant_invitations_to_owner_invitations.php', 'update_invitations_with_send_failed_at.php', 'update_tables_to_descriptive_names.php'] as $migration) {
         (require base_path('vendor/tey/concierge/database/migrations/'.$migration))->up();
     }
 } finally {

@@ -21,7 +21,7 @@ test('clean framework schema and explicit synthetic package onboarding', functio
     expect([':memory:', 'pgsql'])->toContain(config('database.default') === 'sqlite' ? config('database.connections.sqlite.database') : 'pgsql');
     expect(Schema::hasTable('users'))->toBeFalse();
     expect(app(Kernel::class)->call('migrate', ['--force' => true]))->toBe(0);
-    foreach (['users', 'media', 'workspaces', 'settings', 'mcp_connections', 'workspace_entitlements', 'operators', 'complimentary_grants', 'settings_intents', 'audit_events', 'permissions', 'roles', 'model_has_roles', 'memberships', 'ownerships', 'invitations', 'account_statuses', 'owner_invitations', 'oauth_clients', 'oauth_auth_codes', 'oauth_access_tokens', 'oauth_refresh_tokens', 'oauth_device_codes'] as $table) {
+    foreach (['users', 'media', 'workspaces', 'settings', 'mcp_connections', 'workspace_entitlements', 'operators', 'complimentary_grants', 'settings_intents', 'audit_events', 'permissions', 'roles', 'model_has_roles', 'workspace_memberships', 'workspace_ownerships', 'member_invitations', 'user_statuses', 'owner_invitations', 'oauth_clients', 'oauth_auth_codes', 'oauth_access_tokens', 'oauth_refresh_tokens', 'oauth_device_codes'] as $table) {
         expect(Schema::hasTable($table))->toBeTrue($table);
         expect(DB::table($table)->count())->toBe(0, 'Migrate must not seed '.$table);
     }
@@ -65,6 +65,8 @@ test('clean framework schema and explicit synthetic package onboarding', functio
         '0001_01_02_000404_create_workspace_secrets_table',
         '0001_01_02_000405_add_domain_added_at_to_workspace_mail_identities',
         '0001_01_02_000406_add_shared_local_to_workspace_mail_identities',
+        // kit 0.171.2: a kept shared local part is reserved for its workspace.
+        '0001_01_02_000407_reserve_shared_mail_locals',
         '0001_01_02_000500_create_kit_security_events_table',
         '0001_01_02_000501_add_user_foreign_key_to_kit_security_events_table',
         '0001_01_02_000502_create_kit_user_state_table',
@@ -99,11 +101,16 @@ test('clean framework schema and explicit synthetic package onboarding', functio
         'create_concierge_tables',
         'create_concierge_tenant_invitations_table',
         'create_concierge_user_accounts_table',
+        // Concierge 0.16 keeps the kit's signed_in_devices, 0.18's stamp has no tenant tables from the kit, and 0.20 takes descriptive table names.
+        'create_signed_in_devices_table',
+        'stamp_tenant_tables',
         'update_concierge_invitations_with_acceptor',
         'update_concierge_invitations_with_message',
         'update_concierge_invitations_with_scope',
         'update_concierge_tables_to_plain_names',
         'update_concierge_tenant_invitations_to_owner_invitations',
+        'update_invitations_with_send_failed_at',
+        'update_tables_to_descriptive_names',
     ]);
 
     // A fresh install keeps sessions in the database, with the table in place: the security page lists devices out of the box.
@@ -139,8 +146,8 @@ test('clean framework schema and explicit synthetic package onboarding', functio
         $workspaces[$id] = $accepted['workspace_id'];
     }
     $this->assertNotSame($workspaces[1], $workspaces[2]);
-    expect(DB::table('memberships')->count())->toBe(2);
-    expect(DB::table('ownerships')->count())->toBe(2);
+    expect(DB::table('workspace_memberships')->count())->toBe(2);
+    expect(DB::table('workspace_ownerships')->count())->toBe(2);
     expect(DB::table('owner_invitations')->where('status', 'accepted')->count())->toBe(2);
     $boundary = app(TenantBoundary::class);
     foreach ([1, 2] as $id) {
@@ -163,7 +170,7 @@ test('clean framework schema and explicit synthetic package onboarding', functio
         expect(app(PermissionRegistrar::class)->getPermissionsTeamId())->toBeNull();
     }
     $before = [];
-    foreach (['users', 'workspaces', 'settings', 'audit_events', 'memberships', 'ownerships'] as $table) {
+    foreach (['users', 'workspaces', 'settings', 'audit_events', 'workspace_memberships', 'workspace_ownerships'] as $table) {
         $before[$table] = DB::table($table)->get()->toJson();
     }
     expect(app(Kernel::class)->call('migrate', ['--force' => true]))->toBe(0);

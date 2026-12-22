@@ -134,6 +134,8 @@ test('an admin variant has no owner actions and every row action check is batche
 
     // The descriptors for a page of rows come from batched reads: ten more members add no queries per row.
     $queries = function (): int {
+        // Each measured request starts as a real one does: Concierge's RequestMemo is scoped, and test requests share one app, so drop it first.
+        app()->forgetScopedInstances();
         DB::flushQueryLog();
         DB::enableQueryLog();
         $this->get('/@alpha/settings/people', actionDescriptorsInertia())->assertOk();

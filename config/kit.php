@@ -38,7 +38,7 @@ return [
             'connection' => function_exists('env') ? env('KIT_RLS_CONNECTION') : null,
             'admin_connection' => function_exists('env') ? env('KIT_RLS_ADMIN_CONNECTION', 'pgsql_admin') : 'pgsql_admin',
             'except' => [
-                'memberships', 'membership_scopes', 'ownerships', 'invitations', 'owner_invitations',
+                'workspace_memberships', 'membership_scopes', 'workspace_ownerships', 'member_invitations', 'owner_invitations',
                 'roles', 'model_has_roles', 'model_has_permissions',
                 'audit_events', 'user_state', 'workspace_mail_identities', 'mcp_connections', 'mcp_connection_workspaces', 'mcp_runs', 'mcp_intents',
             ],
