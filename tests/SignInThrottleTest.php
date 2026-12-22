@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 test('self-registration is closed', function () {
     $this->get('/register')->assertNotFound();
@@ -14,6 +15,17 @@ test('repeated bad sign-ins are throttled', function () {
     }
 
     $this->post('/login', ['email' => 'nobody@example.test', 'password' => 'wrong'])->assertStatus(429);
+});
+
+test('bad sign-ins to an account are throttled by the account and address', function () {
+    require dirname(__DIR__).'/database/fixture.php';
+    foreach (range(1, 5) as $attempt) {
+        $this->post('/login', ['email' => 'actor99@example.test', 'password' => 'wrong'])->assertStatus(302);
+    }
+
+    $this->post('/login', ['email' => 'actor99@example.test', 'password' => 'wrong'])->assertStatus(429);
+    expect(RateLimiter::tooManyAttempts(md5('login'.'user:99|127.0.0.1'), 5))->toBeTrue();
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->post('/login', ['email' => 'actor99@example.test', 'password' => 'wrong'])->assertStatus(302);
 });
 
 test('repeated codes for a pending two-factor sign-in are throttled', function () {
