@@ -108,6 +108,12 @@ test('every registered settings section is an inertia page whose component exist
 
                 continue;
             }
+            // Platform mail is the operator's alone (PlatformMail::ABILITY); for a workspace owner its page is a 404.
+            if ($section['key'] === 'platform-mail') {
+                $response->assertNotFound();
+
+                continue;
+            }
             $response->assertOk();
             expect($response->headers->get('X-Inertia'))->toBe('true', $section['key'].' is not an Inertia response');
             $component = $response->json('component');

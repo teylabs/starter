@@ -150,6 +150,8 @@ try {
         // kit 0.167's kept shared local part, and 0.171.2's reservation of it (shared_mail_locals, a unique shared_local).
         'settings/0001_01_02_000406_add_shared_local_to_workspace_mail_identities.php',
         'settings/0001_01_02_000407_reserve_shared_mail_locals.php',
+        // kit 0.171.12's sign-off and mailing address on workspace mail.
+        'settings/0001_01_02_000408_add_sign_off_to_workspace_mail_identities.php',
         'session-ui/0001_01_02_000504_create_kit_account_deletions_table.php',
         'session-ui/0001_01_02_000505_add_finished_at_to_kit_account_deletions_table.php',
         'session-ui/2026_11_14_000506_rename_session_ui_tables.php',

@@ -84,7 +84,7 @@ test('the owner sees the members and the pending invitations', function () {
     $this->post('/@alpha/settings/people/invitations', ['email' => 'new@example.test', 'role' => 'admin'], ['Accept' => 'application/json'])->assertCreated();
     $invitations = peoplePeople('?tab=invitations');
     expect(array_map(fn (array $row): array => [$row['email'], $row['roles'][0]['label']], $invitations['table']['rows']))->toBe([['new@example.test', 'Admin']]);
-    expect(peopleActionKeys($invitations['table']['rows']))->toBe(['resend,revoke']);
+    expect(peopleActionKeys($invitations['table']['rows']))->toBe(['resend,copy_link,revoke']);
 
     // Search and sort are the server's, through the query string, and come back in the table.
     $this->getJson('/@alpha/settings/people?filter[search]=view')->assertJsonCount(1, 'table.rows')->assertJsonPath('table.rows.0.member.name', 'Viewer')->assertJsonPath('table.search', 'view');

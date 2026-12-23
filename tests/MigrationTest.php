@@ -67,6 +67,8 @@ test('clean framework schema and explicit synthetic package onboarding', functio
         '0001_01_02_000406_add_shared_local_to_workspace_mail_identities',
         // kit 0.171.2: a kept shared local part is reserved for its workspace.
         '0001_01_02_000407_reserve_shared_mail_locals',
+        // kit 0.171.12: a sign-off and mailing address on workspace mail.
+        '0001_01_02_000408_add_sign_off_to_workspace_mail_identities',
         '0001_01_02_000500_create_kit_security_events_table',
         '0001_01_02_000501_add_user_foreign_key_to_kit_security_events_table',
         '0001_01_02_000502_create_kit_user_state_table',
