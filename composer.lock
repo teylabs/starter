@@ -1739,16 +1739,16 @@
         },
         {
             "name": "inertiaui/modal",
-            "version": "4.2.1",
+            "version": "4.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inertiaui/modal.git",
-                "reference": "9a73a500aa0a9bb4039b5c013dc9c37a17c5b66f"
+                "reference": "039d6ddffaa9fab1e6d5b5c52cec41848dda0901"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inertiaui/modal/zipball/9a73a500aa0a9bb4039b5c013dc9c37a17c5b66f",
-                "reference": "9a73a500aa0a9bb4039b5c013dc9c37a17c5b66f",
+                "url": "https://api.github.com/repos/inertiaui/modal/zipball/039d6ddffaa9fab1e6d5b5c52cec41848dda0901",
+                "reference": "039d6ddffaa9fab1e6d5b5c52cec41848dda0901",
                 "shasum": ""
             },
             "require": {
@@ -1787,7 +1787,7 @@
             "homepage": "https://github.com/inertiaui/modal",
             "support": {
                 "issues": "https://github.com/inertiaui/modal/issues",
-                "source": "https://github.com/inertiaui/modal/tree/4.2.1"
+                "source": "https://github.com/inertiaui/modal/tree/4.3.0"
             },
             "funding": [
                 {
@@ -1795,8 +1795,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-17T23:11:17+00:00",
-            "published-time": "2026-12-17T23:11:23+00:00"
+            "time": "2026-12-21T17:31:12+00:00",
+            "published-time": "2026-12-21T17:31:18+00:00"
         },
         {
             "name": "inertiaui/notifications",
@@ -2092,16 +2092,16 @@
         },
         {
             "name": "laravel/framework",
-            "version": "v13.48.0",
+            "version": "v13.49.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/framework.git",
-                "reference": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f"
+                "reference": "c784622ee7ca60c909fe97bd02acbd26bc1df6ac"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/framework/zipball/f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
-                "reference": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
+                "url": "https://api.github.com/repos/laravel/framework/zipball/c784622ee7ca60c909fe97bd02acbd26bc1df6ac",
+                "reference": "c784622ee7ca60c909fe97bd02acbd26bc1df6ac",
                 "shasum": ""
             },
             "require": {
@@ -2321,8 +2321,8 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-16T15:02:24+00:00",
-            "published-time": "2026-12-16T15:02:34+00:00"
+            "time": "2026-12-22T15:23:42+00:00",
+            "published-time": "2026-12-22T15:23:52+00:00"
         },
         {
             "name": "laravel/mcp",
@@ -4269,16 +4269,16 @@
         },
         {
             "name": "nesbot/carbon",
-            "version": "3.16.0",
+            "version": "3.16.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CarbonPHP/carbon.git",
-                "reference": "17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c"
+                "reference": "c4507bf22f272f3d632e77322a5e17a86f1de766"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c",
-                "reference": "17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c",
+                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/c4507bf22f272f3d632e77322a5e17a86f1de766",
+                "reference": "c4507bf22f272f3d632e77322a5e17a86f1de766",
                 "shasum": ""
             },
             "require": {
@@ -4367,8 +4367,8 @@
                     "type": "opencollective"
                 }
             ],
-            "time": "2026-12-17T21:43:21+00:00",
-            "published-time": "2026-12-17T21:57:37+00:00"
+            "time": "2026-12-21T21:25:25+00:00",
+            "published-time": "2026-12-21T21:38:54+00:00"
         },
         {
             "name": "nette/schema",
@@ -6265,16 +6265,16 @@
         },
         {
             "name": "spatie/laravel-data",
-            "version": "4.24.0",
+            "version": "4.24.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-data.git",
-                "reference": "7ed64823e05ed194149519327ca403e5e3578443"
+                "reference": "e0c88275f284ce0642b88fc7f606662f482c9e94"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-data/zipball/7ed64823e05ed194149519327ca403e5e3578443",
-                "reference": "7ed64823e05ed194149519327ca403e5e3578443",
+                "url": "https://api.github.com/repos/spatie/laravel-data/zipball/e0c88275f284ce0642b88fc7f606662f482c9e94",
+                "reference": "e0c88275f284ce0642b88fc7f606662f482c9e94",
                 "shasum": ""
             },
             "require": {
@@ -6338,7 +6338,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-data/issues",
-                "source": "https://github.com/spatie/laravel-data/tree/4.24.0"
+                "source": "https://github.com/spatie/laravel-data/tree/4.24.1"
             },
             "funding": [
                 {
@@ -6346,21 +6346,21 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-18T11:14:26+00:00",
-            "published-time": "2026-12-18T11:53:50+00:00"
+            "time": "2026-12-21T09:21:26+00:00",
+            "published-time": "2026-12-21T09:41:50+00:00"
         },
         {
             "name": "spatie/laravel-medialibrary",
-            "version": "11.25.1",
+            "version": "11.25.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-medialibrary.git",
-                "reference": "a2c7f4baabad2dc99e9e9d219aa5bf6e959cd5c8"
+                "reference": "36a0c7b952c3bd893cffc39cee61a18ca19bdd9c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-medialibrary/zipball/a2c7f4baabad2dc99e9e9d219aa5bf6e959cd5c8",
-                "reference": "a2c7f4baabad2dc99e9e9d219aa5bf6e959cd5c8",
+                "url": "https://api.github.com/repos/spatie/laravel-medialibrary/zipball/36a0c7b952c3bd893cffc39cee61a18ca19bdd9c",
+                "reference": "36a0c7b952c3bd893cffc39cee61a18ca19bdd9c",
                 "shasum": ""
             },
             "require": {
@@ -6445,7 +6445,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-medialibrary/issues",
-                "source": "https://github.com/spatie/laravel-medialibrary/tree/11.25.1"
+                "source": "https://github.com/spatie/laravel-medialibrary/tree/11.25.2"
             },
             "funding": [
                 {
@@ -6457,8 +6457,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-18T09:55:15+00:00",
-            "published-time": "2026-12-18T09:55:45+00:00"
+            "time": "2026-12-23T10:03:36+00:00",
+            "published-time": "2026-12-23T10:13:37+00:00"
         },
         {
             "name": "spatie/laravel-multitenancy",
@@ -6692,16 +6692,16 @@
         },
         {
             "name": "spatie/laravel-query-builder",
-            "version": "7.3.11",
+            "version": "7.3.12",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-query-builder.git",
-                "reference": "d2b128cbebfa33d1414f21cb1df5c44c45c1a07b"
+                "reference": "675172d124577419cfbc14caab13549ccecb5044"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-query-builder/zipball/d2b128cbebfa33d1414f21cb1df5c44c45c1a07b",
-                "reference": "d2b128cbebfa33d1414f21cb1df5c44c45c1a07b",
+                "url": "https://api.github.com/repos/spatie/laravel-query-builder/zipball/675172d124577419cfbc14caab13549ccecb5044",
+                "reference": "675172d124577419cfbc14caab13549ccecb5044",
                 "shasum": ""
             },
             "require": {
@@ -6762,8 +6762,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-15T11:09:04+00:00",
-            "published-time": "2026-12-15T11:09:32+00:00"
+            "time": "2026-12-23T09:54:11+00:00",
+            "published-time": "2026-12-23T09:54:28+00:00"
         },
         {
             "name": "spatie/laravel-settings",
@@ -10937,16 +10937,16 @@
         },
         {
             "name": "tey/kit",
-            "version": "v0.171.6",
+            "version": "v0.171.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/kit.git",
-                "reference": "7ec91afa22c49ac1b1b80bdf4a72b27a9148b6bd"
+                "reference": "0e4af1be311b0ac41f2c34053eaa29cc32fa0ade"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/kit/zipball/7ec91afa22c49ac1b1b80bdf4a72b27a9148b6bd",
-                "reference": "7ec91afa22c49ac1b1b80bdf4a72b27a9148b6bd",
+                "url": "https://api.github.com/repos/teylabs/kit/zipball/0e4af1be311b0ac41f2c34053eaa29cc32fa0ade",
+                "reference": "0e4af1be311b0ac41f2c34053eaa29cc32fa0ade",
                 "shasum": ""
             },
             "require": {
@@ -11010,7 +11010,7 @@
             "description": "Feature kit for tenant-aware Laravel apps, built for the Tey Labs fleet.",
             "support": {
                 "issues": "https://github.com/teylabs/kit/issues",
-                "source": "https://github.com/teylabs/kit/tree/v0.171.6"
+                "source": "https://github.com/teylabs/kit/tree/v0.171.8"
             },
             "funding": [
                 {
@@ -11018,8 +11018,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-22T03:33:37+00:00",
-            "published-time": "2026-12-22T03:33:44+00:00"
+            "time": "2026-12-23T10:02:30+00:00",
+            "published-time": "2026-12-23T10:02:44+00:00"
         },
         {
             "name": "tey/mod",
