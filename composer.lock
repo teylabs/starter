@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5e831a528b0ab4f297ea0f64a428e6bd",
+    "content-hash": "3d642f5fe9b486d46946604b26efccd3",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -10937,16 +10937,16 @@
         },
         {
             "name": "tey/kit",
-            "version": "v0.186.3",
+            "version": "v0.186.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/kit.git",
-                "reference": "9b77fa66cf2db4f45599ff38ab4d5dd899e7b281"
+                "reference": "91edfd7d48a0568e9b0d35f8d310c92c2b96fb1e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/kit/zipball/9b77fa66cf2db4f45599ff38ab4d5dd899e7b281",
-                "reference": "9b77fa66cf2db4f45599ff38ab4d5dd899e7b281",
+                "url": "https://api.github.com/repos/teylabs/kit/zipball/91edfd7d48a0568e9b0d35f8d310c92c2b96fb1e",
+                "reference": "91edfd7d48a0568e9b0d35f8d310c92c2b96fb1e",
                 "shasum": ""
             },
             "require": {
@@ -11010,7 +11010,7 @@
             "description": "Feature kit for tenant-aware Laravel apps, built for the Tey Labs fleet.",
             "support": {
                 "issues": "https://github.com/teylabs/kit/issues",
-                "source": "https://github.com/teylabs/kit/tree/v0.186.3"
+                "source": "https://github.com/teylabs/kit/tree/v0.186.4"
             },
             "funding": [
                 {
@@ -11018,8 +11018,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-24T16:46:52+00:00",
-            "published-time": "2026-12-24T16:47:01+00:00"
+            "time": "2026-12-24T19:22:43+00:00",
+            "published-time": "2026-12-24T19:22:51+00:00"
         },
         {
             "name": "tey/mod",
