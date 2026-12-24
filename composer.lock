@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0b61053932410781dc44e09fd380ea86",
+    "content-hash": "b6ad71aa9b14af52799db70a545d4b8e",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -10822,16 +10822,16 @@
         },
         {
             "name": "tey/concierge",
-            "version": "v0.20.4",
+            "version": "v0.20.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/concierge.git",
-                "reference": "98b9f3cc1c8430164a62398c186b0cadf9a1462e"
+                "reference": "ed7aba3aff2cc5c68bbf5f66531b36e1e2b097f2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/concierge/zipball/98b9f3cc1c8430164a62398c186b0cadf9a1462e",
-                "reference": "98b9f3cc1c8430164a62398c186b0cadf9a1462e",
+                "url": "https://api.github.com/repos/teylabs/concierge/zipball/ed7aba3aff2cc5c68bbf5f66531b36e1e2b097f2",
+                "reference": "ed7aba3aff2cc5c68bbf5f66531b36e1e2b097f2",
                 "shasum": ""
             },
             "require": {
@@ -10924,7 +10924,7 @@
             ],
             "support": {
                 "issues": "https://github.com/teylabs/concierge/issues",
-                "source": "https://github.com/teylabs/concierge/tree/v0.20.4"
+                "source": "https://github.com/teylabs/concierge/tree/v0.20.5"
             },
             "funding": [
                 {
@@ -10932,8 +10932,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-21T14:13:09+00:00",
-            "published-time": "2026-12-21T14:13:18+00:00"
+            "time": "2026-12-23T21:57:34+00:00",
+            "published-time": "2026-12-23T22:09:30+00:00"
         },
         {
             "name": "tey/kit",
