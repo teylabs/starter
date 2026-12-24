@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Fortify\LoginRateLimiter;
 use Laravel\Nightwatch\Facades\Nightwatch;
 use Laravel\Nightwatch\Records\Query;
 
@@ -71,10 +70,9 @@ final class AppServiceProvider extends ServiceProvider
                 config(["filesystems.disks.$name.request_checksum_calculation" => $disk['request_checksum_calculation'] ?? 'when_required', "filesystems.disks.$name.response_checksum_validation" => $disk['response_checksum_validation'] ?? 'when_required']);
             }
         }
-        // Fortify throttles sign-in and the two-factor challenge by these names (config/fortify.php's limiters), and does nothing when they are undefined.
-        // Sign-in is keyed by Fortify's own throttle key: the account the email resolves to, so spellings the database treats as one email share a bucket.
+        // Fortify throttles sign-in and the two-factor challenge by these names (config/fortify.php's limiters). Sign-in takes the kit's `login` limiter, keyed by
+        // the typed email, folded, and the address, never by the account it names, so a registered and an unknown email throttle alike; don't define one here.
         // A challenge is keyed by its pending login; one with no pending login falls back to the client's address, so it can't exhaust a key every client shares.
-        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(5)->by(app(LoginRateLimiter::class)->throttleKeyFor($request)));
         RateLimiter::for('two-factor', fn (Request $request): Limit => Limit::perMinute(5)->by($request->session()->has('login.id') ? 'login|'.$request->session()->get('login.id') : 'ip|'.$request->ip()));
     }
 }

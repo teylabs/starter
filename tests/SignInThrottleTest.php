@@ -2,30 +2,30 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\RateLimiter;
 
 test('self-registration is closed', function () {
     $this->get('/register')->assertNotFound();
 });
 
-test('repeated bad sign-ins are throttled', function () {
+// PostgreSQL matches the email exactly, so a case variant finds no account. Keyed by the account, the plain email of a real one got a fresh bucket where an
+// unknown one was refused, which told the two apart. Keyed by the typed email, folded, and the address, both end the same way.
+test('a registered and an unknown email are throttled alike, whatever their case', function (string $email) {
     require dirname(__DIR__).'/database/fixture.php';
     foreach (range(1, 5) as $attempt) {
-        $this->post('/login', ['email' => 'nobody@example.test', 'password' => 'wrong'])->assertStatus(302);
+        $this->post('/login', ['email' => strtoupper($email), 'password' => 'wrong'])->assertStatus(302);
     }
 
-    $this->post('/login', ['email' => 'nobody@example.test', 'password' => 'wrong'])->assertStatus(429);
-});
+    $this->post('/login', ['email' => $email, 'password' => 'wrong'])->assertStatus(429);
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->post('/login', ['email' => $email, 'password' => 'wrong'])->assertStatus(302);
+})->with(['registered' => 'actor99@example.test', 'unknown' => 'nobody@example.test']);
 
-test('bad sign-ins to an account are throttled by the account and address', function () {
+test('a typed account id does not use up that person\'s attempts', function () {
     require dirname(__DIR__).'/database/fixture.php';
     foreach (range(1, 5) as $attempt) {
-        $this->post('/login', ['email' => 'actor99@example.test', 'password' => 'wrong'])->assertStatus(302);
+        $this->post('/login', ['email' => 'user:99', 'password' => 'wrong']);
     }
 
-    $this->post('/login', ['email' => 'actor99@example.test', 'password' => 'wrong'])->assertStatus(429);
-    expect(RateLimiter::tooManyAttempts(md5('login'.'user:99|127.0.0.1'), 5))->toBeTrue();
-    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->post('/login', ['email' => 'actor99@example.test', 'password' => 'wrong'])->assertStatus(302);
+    $this->post('/login', ['email' => 'actor99@example.test', 'password' => 'wrong'])->assertStatus(302);
 });
 
 test('repeated codes for a pending two-factor sign-in are throttled', function () {
