@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f8e89105c160dc701b5f17b9f3f7faa1",
+    "content-hash": "0b61053932410781dc44e09fd380ea86",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -10937,16 +10937,16 @@
         },
         {
             "name": "tey/kit",
-            "version": "v0.171.14",
+            "version": "v0.185.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/teylabs/kit.git",
-                "reference": "26273e1e763195d99392ee60f3e4bfaea7cd26d9"
+                "reference": "6a224cf85ff964ef2196f6480f6130e6c2c79268"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/teylabs/kit/zipball/26273e1e763195d99392ee60f3e4bfaea7cd26d9",
-                "reference": "26273e1e763195d99392ee60f3e4bfaea7cd26d9",
+                "url": "https://api.github.com/repos/teylabs/kit/zipball/6a224cf85ff964ef2196f6480f6130e6c2c79268",
+                "reference": "6a224cf85ff964ef2196f6480f6130e6c2c79268",
                 "shasum": ""
             },
             "require": {
@@ -10974,7 +10974,7 @@
                 "laravel/pennant": "^1.0",
                 "laravel/pint": "^1.32",
                 "phpstan/phpstan": "^2.1",
-                "phpunit/phpunit": "^12.0",
+                "phpunit/phpunit": "^12.0 || ^13.0",
                 "spatie/laravel-multitenancy": "^4.2",
                 "spatie/laravel-settings": "^3.9",
                 "spatie/laravel-typescript-transformer": "^3.3",
@@ -10982,7 +10982,7 @@
                 "symfony/event-dispatcher-contracts": "^3.5",
                 "symfony/polyfill-php83": "^1.32",
                 "tey/concierge": "^0.20",
-                "tey/standards": "^0.33"
+                "tey/standards": "^0.36"
             },
             "suggest": {
                 "ext-imagick": "The kit-imagick driver for Laravel's image API, the default image driver when loaded (docs/images.md).",
@@ -11010,7 +11010,7 @@
             "description": "Feature kit for tenant-aware Laravel apps, built for the Tey Labs fleet.",
             "support": {
                 "issues": "https://github.com/teylabs/kit/issues",
-                "source": "https://github.com/teylabs/kit/tree/v0.171.14"
+                "source": "https://github.com/teylabs/kit/tree/v0.185.1"
             },
             "funding": [
                 {
@@ -11018,8 +11018,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-23T12:08:45+00:00",
-            "published-time": "2026-12-23T12:08:52+00:00"
+            "time": "2026-12-24T00:18:19+00:00",
+            "published-time": "2026-12-24T00:18:55+00:00"
         },
         {
             "name": "tey/mod",

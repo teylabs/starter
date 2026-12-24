@@ -936,6 +936,7 @@ email: string,
 } | null,
 readonly register: string | null,
 readonly forgot: string | null,
+readonly email: string | null,
 readonly passkey: {
 options_url: string,
 login_url: string,
@@ -1000,6 +1001,7 @@ readonly verify_url: string,
 readonly clock: 'workspace' | '12h' | '24h',
 readonly clock_url: string,
 readonly timezone: string,
+readonly workspace_clock: boolean,
 };
 export type RegisterViewModel = {
 readonly title: string,

@@ -19,7 +19,8 @@ test('forgot your password on the sign-in page leads to the reset pages', functi
     $this->get('/reset-password/a-token?email=actor1@example.test', passwordResetInertia())->assertOk()->assertJsonPath('component', 'Auth/ResetPassword/Page')
         ->assertJsonPath('props.token', 'a-token');
     // The sign-in page is sent the link (the kit draws it only while reset is on), and it is the route this app answers.
-    $this->get('/login', passwordResetInertia())->assertOk()->assertJsonPath('component', 'Auth/Login/Page')->assertJsonPath('props.forgot', '/forgot-password');
+    $this->get('/login', passwordResetInertia())->assertOk()->assertJsonPath('component', 'Auth/Login/Page')->assertJsonPath('props.forgot', '/forgot-password')
+        ->assertJsonPath('props.email', null);
 });
 test('a reset link is mailed and sets a new password', function () {
     require dirname(__DIR__).'/database/fixture.php';
@@ -46,7 +47,9 @@ test('a reset link is mailed and sets a new password', function () {
     $this->postJson('/reset-password', [...$new, 'token' => 'not-the-token'])->assertUnprocessable();
     expect((string) $user->fresh()->password)->toBe($old);
     $this->postJson('/reset-password', [...$new, 'token' => $token, 'password' => 'short', 'password_confirmation' => 'short'])->assertUnprocessable()->assertJsonValidationErrors('password');
-    $this->postJson('/reset-password', [...$new, 'token' => $token])->assertOk();
+    // A browser's reset lands on sign in with the address filled in, carried in the session rather than the URL.
+    $this->post('/reset-password', [...$new, 'token' => $token])->assertRedirect('/login');
+    $this->get('/login', passwordResetInertia())->assertOk()->assertJsonPath('props.email', $user->email)->assertJsonPath('props.status', __('passwords.reset'));
     expect(Hash::check('a-fresh-password-41', (string) $user->fresh()->password))->toBeTrue();
     // The link works once.
     $this->postJson('/reset-password', [...$new, 'token' => $token, 'password' => 'another-password-52', 'password_confirmation' => 'another-password-52'])->assertUnprocessable();
