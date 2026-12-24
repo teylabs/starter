@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Cache\RateLimiter;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 test('self-registration is closed', function () {
@@ -26,6 +29,21 @@ test('a typed account id does not use up that person\'s attempts', function () {
     }
 
     $this->post('/login', ['email' => 'actor99@example.test', 'password' => 'wrong'])->assertStatus(302);
+});
+
+// Production caches on the database. Fortify's own counter keyed an unknown email by its raw text, so on PostgreSQL one of about 221 characters or more
+// overflowed the cache table's 255-character key (a 500), and the cache held whatever was typed. The kit keys both counters on a hash.
+test('a very long unknown email is a plain failed sign-in, and no cache key holds the typed email', function () {
+    require dirname(__DIR__).'/database/fixture.php';
+    // The tests boot on the array store, and the rate limiter took its store at boot with every limiter registered: point it at the database store.
+    config(['cache.default' => 'database']);
+    (fn () => $this->cache = Cache::store('database'))->call(app(RateLimiter::class));
+    $email = str_repeat('a', 300 - strlen('@example.test')).'@example.test';
+
+    $this->post('/login', ['email' => $email, 'password' => 'wrong'])->assertStatus(302)->assertSessionHasErrors('email');
+
+    $keys = DB::table('cache')->pluck('key');
+    expect($keys)->not->toBeEmpty()->and($keys->filter(fn (string $key): bool => str_contains(strtolower($key), $email)))->toBeEmpty();
 });
 
 test('repeated codes for a pending two-factor sign-in are throttled', function () {
