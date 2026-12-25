@@ -7,7 +7,9 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Telescope\EntryType;
+use Laravel\Telescope\EntryUpdate;
 use Laravel\Telescope\IncomingEntry;
+use Laravel\Telescope\Telescope;
 
 test('only an operator opens telescope, never a workspace owner by email', function () {
     expect(app(Kernel::class)->call('migrate', ['--force' => true]))->toBe(0);
@@ -75,26 +77,78 @@ test('telescope stores no redirect secrets, session values, oauth tokens or nest
     expect($keys->content['headers']['accept'])->toBe('application/json');
 
     $query = fn (string $sql): IncomingEntry => tap(IncomingEntry::make(['sql' => $sql, 'slow' => true]), fn (IncomingEntry $e) => $e->type(EntryType::QUERY));
-    expect(TelescopeServiceProvider::keeps($query('update "sessions" set "payload" = \'abc\''), true))->toBeFalse();
-    expect(TelescopeServiceProvider::keeps($query('update "users" set "remember_token" = \'r3m\''), true))->toBeFalse();
-    expect(TelescopeServiceProvider::keeps($query('update "users" set "password" = \'$2y$h\''), true))->toBeFalse();
-    expect(TelescopeServiceProvider::keeps($query('select * from "users" where "id" = 1'), true))->toBeTrue();
+    expect(TelescopeServiceProvider::keeps($query('update "sessions" set "payload" = \'abc\'')))->toBeFalse();
+    expect(TelescopeServiceProvider::keeps($query('update "users" set "remember_token" = \'r3m\'')))->toBeFalse();
+    expect(TelescopeServiceProvider::keeps($query('update "users" set "password" = \'$2y$h\'')))->toBeFalse();
+    expect(TelescopeServiceProvider::keeps($query('select * from "users" where "id" = 1')))->toBeTrue();
 });
 
-test('in production telescope keeps the steady-state entries and drops the rest and the cache SQL', function () {
-    $entry = fn (string $type, array $content): IncomingEntry => tap(IncomingEntry::make($content), fn (IncomingEntry $e) => $e->type($type));
+test('in production the kit filter keeps the steady-state entries redacted, after the app redaction and SQL drops', function () {
+    // Every filter the provider registers, run as Telescope runs them: an entry is stored only when all of them pass it.
+    $filters = [Telescope::$filterUsing, Telescope::$filterBatchUsing];
+    $console = (fn () => $this->isRunningInConsole)->call(app());
+    $environment = app()->environment();
+    $everythingBefore = config('telescope.log_everything');
+    Telescope::$filterUsing = [];
+    Telescope::$filterBatchUsing = [];
+    (new TelescopeServiceProvider(app()))->register();
+    $stores = fn (IncomingEntry $entry): bool => collect(Telescope::$filterUsing)->every->__invoke($entry);
+    $entry = fn (string $type, array $content, bool $signedIn = false): IncomingEntry => tap(IncomingEntry::make($content), function (IncomingEntry $e) use ($type, $signedIn): void {
+        $e->type($type);
+        $signedIn && $e->user((new User)->forceFill(['id' => 7, 'name' => 'Ada', 'email' => 'ada@example.test']));
+    });
 
-    expect(TelescopeServiceProvider::keeps($entry(EntryType::REQUEST, ['response_status' => 200]), false))->toBeFalse();
-    expect(TelescopeServiceProvider::keeps($entry(EntryType::REQUEST, ['response_status' => 404]), false))->toBeTrue();
-    expect(TelescopeServiceProvider::keeps($entry(EntryType::REQUEST, ['response_status' => 500]), false))->toBeTrue();
-    expect(TelescopeServiceProvider::keeps($entry(EntryType::QUERY, ['sql' => 'select * from "users"', 'slow' => false]), false))->toBeFalse();
-    expect(TelescopeServiceProvider::keeps($entry(EntryType::QUERY, ['sql' => 'select * from "users"', 'slow' => true]), false))->toBeTrue();
-    expect(TelescopeServiceProvider::keeps($entry(EntryType::LOG, ['level' => 'warning']), false))->toBeTrue();
+    try {
+        // A web request, not background work, so a guest's entries are a guest's.
+        (fn () => $this->isRunningInConsole = false)->call(app());
+        app()->detectEnvironment(fn (): string => 'production');
 
-    // Everything is kept off production, except the cache's and Telescope's own SQL, even when slow.
-    expect(TelescopeServiceProvider::keeps($entry(EntryType::REQUEST, ['response_status' => 200]), true))->toBeTrue();
-    expect(TelescopeServiceProvider::keeps($entry(EntryType::QUERY, ['sql' => 'update "cache_locks" set "owner" = ?', 'slow' => true]), true))->toBeFalse();
-    expect(TelescopeServiceProvider::keeps($entry(EntryType::QUERY, ['sql' => 'insert into "telescope_entries" ("uuid") values (?)', 'slow' => false]), true))->toBeFalse();
+        // A guest keeps only a 5xx, a slow query and warnings and up: a 404 and an info log go (the starter's own filter kept every 4xx and log).
+        expect($stores($entry(EntryType::REQUEST, ['uri' => '/', 'response_status' => 200])))->toBeFalse();
+        expect($stores($entry(EntryType::REQUEST, ['uri' => '/nope', 'response_status' => 404])))->toBeFalse();
+        expect($stores($entry(EntryType::REQUEST, ['uri' => '/boom', 'response_status' => 500])))->toBeTrue();
+        expect($stores($entry(EntryType::LOG, ['level' => 'info', 'message' => 'hi'])))->toBeFalse();
+        expect($stores($entry(EntryType::LOG, ['level' => 'warning', 'message' => 'hm'])))->toBeTrue();
+        expect($stores($entry(EntryType::QUERY, ['sql' => 'select * from "users"', 'slow' => false])))->toBeFalse();
+        expect($stores($entry(EntryType::QUERY, ['sql' => 'select * from "users"', 'slow' => true])))->toBeTrue();
+        // The app's drops still apply to a slow query the kit would keep.
+        expect($stores($entry(EntryType::QUERY, ['sql' => 'update "cache_locks" set "owner" = ?', 'slow' => true])))->toBeFalse();
+        expect($stores($entry(EntryType::QUERY, ['sql' => 'update "users" set "password" = \'$2y$h\'', 'slow' => true])))->toBeFalse();
+
+        // A signed-in request is kept, redacted by both: /me/security's no-store answer keeps no body and the session keeps its keys only.
+        $security = $entry(EntryType::REQUEST, ['uri' => '/me/security', 'response_status' => 200, 'response_headers' => ['cache-control' => 'no-store, private'], 'response' => ['two_factor' => ['qr_svg' => '<svg>qrs3cret</svg>', 'secret_key' => 'SKEY2FA']], 'session' => ['login_web_abc' => 7]], signedIn: true);
+        expect($stores($security))->toBeTrue();
+        expect(json_encode($security->content))->not->toContain('qrs3cret')->not->toContain('SKEY2FA')->not->toContain('"login_web_abc":7');
+        expect($security->content['session'])->toHaveKey('login_web_abc');
+        // A mail from a signed-in request keeps who and what, not the body with its links.
+        $mail = $entry(EntryType::MAIL, ['mailable' => 'App\\Mail\\Invite', 'queued' => false, 'to' => ['a@example.test' => null], 'html' => '<a href="https://app.test/invitations/Zx9QpL2mN8vR4tY6wB1cD3fG">Join</a>'], signedIn: true);
+        expect($stores($mail))->toBeTrue();
+        expect(json_encode($mail->content))->not->toContain('Zx9QpL2mN8vR4tY6wB1cD3fG');
+
+        // An update to a stored entry passes no filter: a failed job's exception is scrubbed by the batch hooks, the app's keys (an OAuth state) and the kit's alike.
+        $update = new EntryUpdate('job-uuid', EntryType::JOB, ['status' => 'failed', 'exception' => ['message' => 'Callback https://app.test/cb?state=st4te&signature=s1gned&page=2 failed']]);
+        Telescope::$updatesQueue = [$update];
+        expect(collect(Telescope::$filterBatchUsing)->every->__invoke(collect()))->toBeTrue();
+        expect(json_encode($update->changes))->not->toContain('st4te')->not->toContain('s1gned')->toContain('page=2');
+
+        // TELESCOPE_LOG_EVERYTHING keeps a guest's request, still redacted.
+        config(['telescope.log_everything' => true]);
+        $everything = $entry(EntryType::REQUEST, ['uri' => '/user/two-factor-secret-key', 'response_status' => 200, 'response' => ['secretKey' => 'SKEY2FA']]);
+        expect($stores($everything))->toBeTrue();
+        expect(json_encode($everything->content))->not->toContain('SKEY2FA');
+        config(['telescope.log_everything' => false]);
+
+        // Everything is kept off production, except the app's SQL drops, even when slow.
+        app()->detectEnvironment(fn (): string => 'local');
+        expect($stores($entry(EntryType::REQUEST, ['uri' => '/', 'response_status' => 200])))->toBeTrue();
+        expect($stores($entry(EntryType::QUERY, ['sql' => 'insert into "telescope_entries" ("uuid") values (?)', 'slow' => false])))->toBeFalse();
+    } finally {
+        [Telescope::$filterUsing, Telescope::$filterBatchUsing] = $filters;
+        Telescope::$updatesQueue = [];
+        (fn () => $this->isRunningInConsole = $console)->call(app());
+        app()->detectEnvironment(fn (): string => $environment);
+        config(['telescope.log_everything' => $everythingBefore]);
+    }
 
     $watchers = config('telescope.watchers');
     foreach (['Cache', 'Redis', 'Model', 'View', 'Event'] as $noisy) {

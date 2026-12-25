@@ -8,19 +8,33 @@ use Laravel\Telescope\IncomingEntry;
 use Laravel\Telescope\Telescope;
 use Laravel\Telescope\TelescopeApplicationServiceProvider;
 use Tey\Kit\Features\Workspaces\Operators;
+use Tey\Kit\Telescope\ProductionFilter;
 
 /**
  * Telescope, on from day one. Only the app's operators (the kit's operators table, seeded with kit:operators:seed) open it: it shows
- * every workspace's requests, so workspace owners do not. Off production it records everything; in production only exceptions, failed requests and jobs,
- * scheduled tasks, slow queries (100 ms), warnings and up, and anything a monitored tag or TELESCOPE_LOG_EVERYTHING asks for. The cache's and Telescope's
- * own SQL is never recorded. telescope:prune keeps 48 hours (routes/console.php).
+ * every workspace's requests, so workspace owners do not. Off production it records everything. In production the kit's ProductionFilter decides (tey/kit
+ * docs/deploy.md): reportable exceptions, 5xx requests, slow queries (100 ms) and warnings and up for everyone, the rest of a signed-in request's or
+ * background work's entries, anything a monitored tag or TELESCOPE_LOG_EVERYTHING asks for, and nothing else from a guest; it redacts each entry it
+ * keeps. The app's own redaction runs first, everywhere, on every entry and on every update to a stored one (a failed job's exception), and the cache's,
+ * sessions', Telescope's own and credential-naming SQL is never recorded. Query SQL is otherwise stored with its bound values: neither redaction reads it.
+ * telescope:prune keeps 48 hours (routes/console.php).
  */
 class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
 {
     public function register(): void
     {
         $this->hideSensitiveRequestDetails();
-        Telescope::filter(fn (IncomingEntry $entry): bool => self::keeps(self::redact($entry), ! $this->app->isProduction() || (bool) config('telescope.log_everything')));
+        // Telescope keeps an entry only when every filter passes it: the app's redaction and SQL drops first, then the kit's production filter.
+        Telescope::filter(fn (IncomingEntry $entry): bool => self::keeps(self::redact($entry)));
+        // Updates to an entry already stored (a failed job's exception) pass no filter, so the same redaction runs on them before each batch is stored.
+        Telescope::filterBatch(function (): bool {
+            foreach (Telescope::$updatesQueue as $update) {
+                $update->changes = self::redactValue($update->changes);
+            }
+
+            return true;
+        });
+        ProductionFilter::register();
     }
 
     /** Keys whose value is a secret wherever it sits: a nested JSON body, an OAuth token response, or a URL's query. */
@@ -69,8 +83,8 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
         return $value;
     }
 
-    /** Whether Telescope stores an entry; everything is true where every entry is recorded, except the cache's and Telescope's own SQL. */
-    public static function keeps(IncomingEntry $entry, bool $everything): bool
+    /** Whether the app lets Telescope store an entry: anything but the cache's, sessions' and Telescope's own SQL and SQL naming a credential column. */
+    public static function keeps(IncomingEntry $entry): bool
     {
         $sql = (string) ($entry->content['sql'] ?? '');
         if ($entry->type === EntryType::QUERY && preg_match('/\b(?:from|into|update)\s+"?(?:cache|cache_locks|sessions|telescope_\w+)"?(?=[\s(;]|$)/i', $sql) === 1) {
@@ -81,15 +95,7 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
             return false;
         }
 
-        return $everything
-            || $entry->isReportableException()
-            || $entry->isFailedRequest()
-            || ($entry->type === EntryType::REQUEST && ($entry->content['response_status'] ?? 200) >= 400)
-            || $entry->isFailedJob()
-            || $entry->isScheduledTask()
-            || $entry->isSlowQuery()
-            || $entry->type === EntryType::LOG
-            || $entry->hasMonitoredTag();
+        return true;
     }
 
     protected function hideSensitiveRequestDetails(): void
