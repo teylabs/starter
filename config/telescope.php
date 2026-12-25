@@ -19,7 +19,7 @@ return [
     'enabled' => env('TELESCOPE_ENABLED', true),
 
     // Off production, Telescope records everything. In production the kit's ProductionFilter keeps only the steady-state entries, redacted
-    // (app/Providers/TelescopeServiceProvider.php); TELESCOPE_LOG_EVERYTHING=true records everything, still redacted except query SQL, for a short, named window, then goes back off. A monitored tag (Telescope → Monitoring) does the
+    // (app/Providers/TelescopeServiceProvider.php); TELESCOPE_LOG_EVERYTHING=true records everything, still redacted, for a short, named window, then goes back off. A monitored tag (Telescope → Monitoring) does the
     // same for one person's requests and is the usual way.
     'log_everything' => (bool) env('TELESCOPE_LOG_EVERYTHING', false),
 

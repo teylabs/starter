@@ -15,8 +15,9 @@ use Tey\Kit\Telescope\ProductionFilter;
  * every workspace's requests, so workspace owners do not. Off production it records everything. In production the kit's ProductionFilter decides (tey/kit
  * docs/deploy.md): reportable exceptions, 5xx requests, slow queries (100 ms) and warnings and up for everyone, the rest of a signed-in request's or
  * background work's entries, anything a monitored tag or TELESCOPE_LOG_EVERYTHING asks for, and nothing else from a guest; it redacts each entry it
- * keeps. The app's own redaction runs first, everywhere, on every entry and on every update to a stored one (a failed job's exception), and the cache's,
- * sessions', Telescope's own and credential-naming SQL is never recorded. Query SQL is otherwise stored with its bound values: neither redaction reads it.
+ * keeps. The app's own redaction runs first, everywhere, on every entry and on every update to a stored one (a failed job's exception): query SQL keeps
+ * no quoted literal, and off local, mail, notification, two-factor and no-store bodies go (redact()). The cache's, sessions', Telescope's own and
+ * credential-naming SQL is never recorded.
  * telescope:prune keeps 48 hours (routes/console.php).
  */
 class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
@@ -42,21 +43,72 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
         '_token', 'password', 'password_confirmation', 'current_password', 'token', 'access_token', 'refresh_token', 'id_token',
         'client_secret', 'secret', 'code', 'recovery_code', 'state', 'signature', 'api_key', 'two_factor_secret',
         'apikey', 'api-key', 'x-api-key', 'x-amz-signature', 'x-amz-credential', 'x-amz-security-token', 'remember_token',
+        'secret_key', 'secretkey', 'qr_code', 'qr_svg', 'recovery_codes',
     ];
+
+    private const string MASK = '********';
+
+    /** Fortify's answers that are a two-factor secret (its key, its QR code, the recovery codes) or a password confirmation, under any prefix. */
+    private const string SENSITIVE_URI = '#(?:^|/)(?:user/(?:two-factor-[a-z-]+|confirmed-two-factor-authentication|confirm-password|confirmed-password-status)|two-factor-challenge)(?:[/?\#]|$)#';
 
     /**
      * Telescope hides request parameters only at the exact top-level paths it is given, so this redacts the whole entry before it
      * is stored: secret keys at any depth, the same keys in any URL query (a redirect's OAuth state, a signed link), and every
-     * session value, which keeps the session's keys only.
+     * session value, which keeps the session's keys only. A query's SQL, which Telescope stores with its bound values written in, keeps no quoted literal.
+     * In every environment but local (staging included, where the kit's production filter redacts nothing), a mail keeps only its mailable, whether it was
+     * queued and its recipient count, a notification its class, notifiable and channel (each with the signed-in user Telescope tags every entry with), and a request answered by Fortify's two-factor or password
+     * confirmation routes, or with Cache-Control: no-store (as /me/security is), no body.
      */
     public static function redact(IncomingEntry $entry): IncomingEntry
     {
-        if (is_array($entry->content['session'] ?? null)) {
-            $entry->content['session'] = array_map(fn (): string => '********', $entry->content['session']);
+        $content = $entry->content;
+        if (is_array($content['session'] ?? null)) {
+            $content['session'] = array_map(fn (): string => self::MASK, $content['session']);
         }
-        $entry->content = self::redactValue($entry->content);
+        if ($entry->type === EntryType::QUERY) {
+            $content['sql'] = self::maskLiterals((string) ($content['sql'] ?? ''));
+            if (is_array($content['bindings'] ?? null)) {
+                $content['bindings'] = array_map(fn (mixed $binding): mixed => is_string($binding) ? self::MASK : $binding, $content['bindings']);
+            }
+        }
+        if (! app()->environment('local')) {
+            $content = match ($entry->type) {
+                EntryType::MAIL => [
+                    'mailable' => $content['mailable'] ?? null,
+                    'queued' => $content['queued'] ?? null,
+                    'recipients' => array_sum(array_map(fn (string $key): int => is_array($content[$key] ?? null) ? count($content[$key]) : 0, ['to', 'cc', 'bcc'])),
+                ] + (isset($content['user']) ? ['user' => $content['user']] : []),
+                EntryType::NOTIFICATION => array_intersect_key($content, array_flip(['notification', 'queued', 'notifiable', 'channel', 'user'])),
+                EntryType::REQUEST => self::sensitiveResponse($content) ? array_merge($content, ['response' => self::MASK]) : $content,
+                default => $content,
+            };
+        }
+        $entry->content = self::redactValue($content);
 
         return $entry;
+    }
+
+    /**
+     * Every quoted string literal in SQL, where Telescope writes a bound string, as the mask. Literals are read as standard SQL quotes them (PDO::quote on
+     * PostgreSQL and SQLite): a quote is doubled, a backslash is an ordinary character. PostgreSQL's dollar-quoted constants are masked too. SQL with a quote left over, which another quoting would leave, or
+     * that the pattern can't finish, is stored as the mask whole.
+     */
+    private static function maskLiterals(string $sql): string
+    {
+        $mask = "'".self::MASK."'";
+        // PostgreSQL's dollar-quoted constants ($$…$$, $tag$…$tag$) first, then standard quotes.
+        $masked = preg_replace(['/\$(|[A-Za-z_]\w*)\$.*?\$\1\$/s', "/'(?:[^']++|'')*+'/"], $mask, $sql);
+
+        return $masked === null || str_contains(str_replace($mask, '', $masked), "'") ? self::MASK : $masked;
+    }
+
+    /** @param  array<array-key, mixed>  $content */
+    private static function sensitiveResponse(array $content): bool
+    {
+        // Telescope stores each header's values joined into one string; a list is joined here too.
+        $cacheControl = strtolower(implode(', ', (array) (array_change_key_case((array) ($content['response_headers'] ?? []))['cache-control'] ?? [])));
+
+        return preg_match(self::SENSITIVE_URI, (string) parse_url((string) ($content['uri'] ?? ''), PHP_URL_PATH)) === 1 || str_contains($cacheControl, 'no-store');
     }
 
     private static function redactValue(mixed $value): mixed
@@ -90,8 +142,9 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
         if ($entry->type === EntryType::QUERY && preg_match('/\b(?:from|into|update)\s+"?(?:cache|cache_locks|sessions|telescope_\w+)"?(?=[\s(;]|$)/i', $sql) === 1) {
             return false;
         }
-        // Telescope writes the bound values into the stored SQL, so a query naming a credential column is never kept.
-        if ($entry->type === EntryType::QUERY && preg_match('/\b"?(?:password|remember_token|two_factor_secret|two_factor_recovery_codes|token)"?\b/i', $sql) === 1) {
+        // A query naming a credential column or table (access_token, token_hash, client_secret, two_factor_recovery_codes) is never kept, even masked:
+        // an unquoted value, or one the literal mask misses, would be stored with it.
+        if ($entry->type === EntryType::QUERY && preg_match('/\b\w*(?:password|token|secret|recovery_code)\w*\b/i', $sql) === 1) {
             return false;
         }
 

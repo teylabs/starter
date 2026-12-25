@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Providers\TelescopeServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Telescope\EntryType;
@@ -83,6 +84,59 @@ test('telescope stores no redirect secrets, session values, oauth tokens or nest
     expect(TelescopeServiceProvider::keeps($query('select * from "users" where "id" = 1')))->toBeTrue();
 });
 
+test('stored SQL keeps no bound value, credential queries are dropped, and off local mail and two-factor bodies go', function () {
+    $redact = fn (string $type, array $content): IncomingEntry => TelescopeServiceProvider::redact(tap(IncomingEntry::make($content), fn (IncomingEntry $e) => $e->type($type)));
+    $environment = app()->environment();
+
+    try {
+        // A slow query, or any under TELESCOPE_LOG_EVERYTHING, is stored with its bound strings written in: each quoted literal is masked, numbers stay.
+        $query = $redact(EntryType::QUERY, ['sql' => 'select * from "users" where "email" = \'ada@example.test\' and "name" = \'O\'\'Brien\' and "id" = 7', 'bindings' => ['ada@example.test', 7], 'slow' => true]);
+        expect($query->content['sql'])->toBe('select * from "users" where "email" = \'********\' and "name" = \'********\' and "id" = 7')
+            ->and($query->content['bindings'])->toBe(['********', 7])
+            ->and(TelescopeServiceProvider::keeps($query))->toBeTrue();
+        // A query naming a credential column or table is never kept, the underscore-joined names included.
+        foreach (['update "oauth_access_tokens" set "revoked" = true where "id" = 9', 'select * from "keys" where "token_hash" = \'x\'', 'select "client_secret" from "clients"', 'select "secret" from "workspace_secrets" where "id" = 1'] as $sql) {
+            expect(TelescopeServiceProvider::keeps($redact(EntryType::QUERY, ['sql' => $sql, 'slow' => true])))->toBeFalse($sql);
+        }
+        expect(TelescopeServiceProvider::keeps($redact(EntryType::QUERY, ['sql' => 'select * from "workspaces" where "id" = 1', 'slow' => true])))->toBeTrue();
+        // A failed query's exception, which every environment keeps, names its placeholders, not its bound values.
+        try {
+            DB::select('select * from "no_such_table" where "token" = ?', ['b0undvalue']);
+            $this->fail('the query should fail');
+        } catch (QueryException $e) {
+            expect($e->getMessage())->not->toContain('b0undvalue')->toContain('"token" = ?');
+        }
+        // A backslash ends nothing in standard SQL, so a value ending in one doesn't unmask the next; a quote left over stores the mask whole.
+        expect($redact(EntryType::QUERY, ['sql' => 'select 1 where "path" = \'tok\\\' and "note" = \'n3xt\''])->content['sql'])->toBe('select 1 where "path" = \'********\' and "note" = \'********\'');
+        expect($redact(EntryType::QUERY, ['sql' => 'select 1 where "a" = \'unclosed s3cret'])->content['sql'])->toBe('********');
+        expect($redact(EntryType::QUERY, ['sql' => 'select $$d0llar$$, $k$t4g$k$, $1 as "n"'])->content['sql'])->toBe('select \'********\', \'********\', $1 as "n"');
+
+        // Staging, where the kit's production filter redacts nothing: mail, notification, two-factor and no-store bodies go.
+        app()->detectEnvironment(fn (): string => 'staging');
+        $mail = $redact(EntryType::MAIL, ['mailable' => 'App\\Mail\\Invite', 'queued' => true, 'to' => ['a@example.test' => null, 'b@example.test' => null], 'subject' => 'Code 482913', 'html' => '<a href="https://app.test/invitations/Zx9QpL2mN8vR4tY6wB1cD3fG">Join</a>']);
+        expect($mail->content)->toBe(['mailable' => 'App\\Mail\\Invite', 'queued' => true, 'recipients' => 2]);
+        $notification = $redact(EntryType::NOTIFICATION, ['notification' => 'App\\Notifications\\Hi', 'queued' => false, 'notifiable' => 'User:7', 'channel' => 'mail', 'response' => '<p>link n0tbody</p>']);
+        expect($notification->content)->toBe(['notification' => 'App\\Notifications\\Hi', 'queued' => false, 'notifiable' => 'User:7', 'channel' => 'mail']);
+        $secrets = [
+            $redact(EntryType::REQUEST, ['uri' => '/user/two-factor-qr-code', 'response' => ['svg' => '<svg>fqr</svg>', 'url' => 'otpauth://totp/A?issuer=Kit']]),
+            $redact(EntryType::REQUEST, ['uri' => '/user/two-factor-recovery-codes', 'response' => ['rc0de-1', 'rc0de-2']]),
+            $redact(EntryType::REQUEST, ['uri' => '/me/security', 'response_headers' => ['Cache-Control' => ['no-store, private']], 'response' => ['two_factor' => ['codes_left' => 8, 'qr_svg' => 'qrs3cret']]]),
+        ];
+        expect(json_encode(array_map(fn (IncomingEntry $e): array => $e->content, $secrets)))->not->toContain('fqr')->not->toContain('issuer=Kit')->not->toContain('rc0de')->not->toContain('qrs3cret');
+        // A secret key on any other answer is masked, its neighbours kept, and an ordinary page keeps its body.
+        $props = $redact(EntryType::REQUEST, ['uri' => '/me/other', 'response' => ['two_factor' => ['codes_left' => 8, 'secret_key' => 'pr0pkey', 'recovery_codes' => ['pr0prc']]]]);
+        expect(json_encode($props->content))->not->toContain('pr0pkey')->not->toContain('pr0prc');
+        expect($props->content['response']['two_factor']['codes_left'])->toBe(8);
+        $plain = $redact(EntryType::REQUEST, ['uri' => '/help/two-factor-setup', 'response_headers' => ['cache-control' => 'max-age=0, private'], 'response' => ['name' => 'Ada']]);
+        expect($plain->content['response'])->toBe(['name' => 'Ada']);
+
+        // Locally a mail keeps its body, for previewing templates.
+        app()->detectEnvironment(fn (): string => 'local');
+        expect($redact(EntryType::MAIL, ['mailable' => 'App\\Mail\\Invite', 'html' => '<p>Hello</p>'])->content['html'])->toBe('<p>Hello</p>');
+    } finally {
+        app()->detectEnvironment(fn (): string => $environment);
+    }
+});
 test('in production the kit filter keeps the steady-state entries redacted, after the app redaction and SQL drops', function () {
     // Every filter the provider registers, run as Telescope runs them: an entry is stored only when all of them pass it.
     $filters = [Telescope::$filterUsing, Telescope::$filterBatchUsing];
