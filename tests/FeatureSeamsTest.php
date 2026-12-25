@@ -235,6 +235,9 @@ function featureSeamsReleased(bool $withNotes): array
     $schema['workspace_mail_identities']['columns'][] = ['shared_local', 'varchar', 0, null, 0];
     $schema['workspace_mail_identities']['indexes'][] = [1, 'c', ['shared_local']];
     sort($schema['workspace_mail_identities']['indexes']);
+    // kit 0.171.12: a workspace's sign-off and the mailing address at the foot of its mails.
+    $schema['workspace_mail_identities']['columns'][] = ['sign_off', 'varchar', 0, null, 0];
+    $schema['workspace_mail_identities']['columns'][] = ['mailing_address', 'varchar', 0, null, 0];
     $schema['shared_mail_locals'] = ['columns' => [['local', 'varchar', 1, null, 1], ['created_at', 'datetime', 0, null, 0]], 'indexes' => [[1, 'pk', ['local']]], 'foreign_keys' => []];
     // Concierge 0.14: when an invitation's mail could not be sent. Concierge 0.20: descriptive names for four of its tables, foreign keys following.
     $schema['invitations']['columns'][] = ['send_failed_at', 'datetime', 0, null, 0];
