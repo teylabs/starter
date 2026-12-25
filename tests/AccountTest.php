@@ -3,6 +3,7 @@
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,11 +14,15 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
+use Tey\Concierge\Contracts\Workspace as ConciergeWorkspace;
 use Tey\Kit\Features\SessionUi\Account\OtherSessions;
 use Tey\Kit\Features\SessionUi\Account\SecurityLog;
 use Tey\Kit\Features\SessionUi\Account\SignedInDevices;
+use Tey\Kit\Features\SessionUi\Contracts\PurgesAccountData;
 use Tey\Kit\Features\SessionUi\Http\Middleware\HandleInertiaRequests;
 use Tey\Kit\Features\SessionUi\Models\SecurityEvent;
+use Tey\Kit\Features\Workspaces\Contracts\PurgesWorkspaceData;
+use Tey\Kit\Features\Workspaces\Models\Workspace;
 
 beforeEach(function () {
     config(['app.name' => 'Product name']);
@@ -335,4 +340,43 @@ test('the security log goes with the account and a soft delete keeps it', functi
     $soft->force = true;
     SecurityLog::forget($soft);
     expect(SecurityEvent::query()->where('user_id', 1)->count())->toBe(0, 'a force delete removes them');
+});
+test('an account deletion is refused while its person is a workspace\'s only member', function () {
+    require dirname(__DIR__).'/database/fixture.php';
+    // The starter keeps the kit's default, kit.lifecycle.sole_owner `refuse`: turning account deletion on never deletes a one-person workspace with its owner.
+    config(['kit.lifecycle.account_delete' => true]);
+    // Both purge handlers are bound, so only the setting refuses (under `delete` this deletion would take workspace 2 with the account), and each records a
+    // call, so a refusal is seen to happen before either runs.
+    $purged = new ArrayObject;
+    app()->instance(PurgesAccountData::class, new class($purged) implements PurgesAccountData
+    {
+        public function __construct(private ArrayObject $purged) {}
+
+        public function purge(Model $user): void
+        {
+            $this->purged[] = 'account';
+        }
+    });
+    app()->instance(PurgesWorkspaceData::class, new class($purged) implements PurgesWorkspaceData
+    {
+        public function __construct(private ArrayObject $purged) {}
+
+        public function purge(ConciergeWorkspace $workspace): void
+        {
+            $this->purged[] = 'workspace';
+        }
+    });
+    // Beta (2) is the only member of workspace 2.
+    accountSignIn(2);
+
+    $page = $this->get('/me/delete', accountInertia())->assertOk()->json('props');
+    expect($page['unavailable'])->toContain('only member of')
+        ->and($page['unavailable_actions'][0]['label'])->toBe('Make owner in People')
+        ->and($page['unavailable_actions'][0]['url'])->toEndWith('/settings/people');
+
+    $this->deleteJson('/me/delete', ['password' => $this->password])->assertUnprocessable()->assertSee('only member of', false);
+    expect(User::query()->whereKey(2)->exists())->toBeTrue()
+        ->and(Workspace::query()->whereKey(2)->exists())->toBeTrue()
+        ->and(DB::table('workspace_memberships')->where('workspace_id', 2)->where('user_id', 2)->exists())->toBeTrue()
+        ->and($purged->getArrayCopy())->toBe([]);
 });
