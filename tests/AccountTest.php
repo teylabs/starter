@@ -72,7 +72,7 @@ test('the account pages are the account group on me', function () {
     expect(array_column($groups[0]['sections'], 'icon'))->toBe(['user', 'key-round', 'shield-check', 'building-2']);
     $this->get('/me/profile', accountInertia())->assertJsonPath('component', 'Workspace/Account/Profile/Page')->assertJsonPath('props.email', 'actor1@example.test')->assertJsonPath('props.profile_url', '/user/profile-information');
     $this->get('/me/password', accountInertia())->assertJsonPath('component', 'Workspace/Account/Password/Page')->assertJsonPath('props.layout.documentTitle', 'Password · Account · Product name')->assertJsonPath('props.layout.breadcrumbs.2.label', 'Password');
-    $this->get('/me/security', accountInertia())->assertJsonPath('component', 'Workspace/Account/Security/Page')->assertJsonPath('props.two_factor.state', 'off')->assertJsonPath('props.layout.navigation.0.items.2.current', true);
+    $this->get('/me/security', accountInertia())->assertJsonPath('component', 'Workspace/Account/Security/Page')->assertJsonPath('props.two_factor.state', 'off')->assertHeader('Cache-Control', 'no-store, private')->assertJsonPath('props.layout.navigation.0.items.2.current', true);
     $this->postJson('/logout')->assertNoContent();
     $this->flushSession();
     $this->get('/me/security')->assertRedirect('/login');
