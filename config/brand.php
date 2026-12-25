@@ -25,7 +25,8 @@ return [
     // 'presets' => ['example' => ['accent' => '#2563eb', 'accent_foreground' => '#ffffff', 'accent_strong' => '#1d4ed8', 'accent_dark' => '#60a5fa']],
 
     // The four address roles: updates@ is the From of system mail, support@ its Reply-To and the help link, hello@ general contact,
-    // privacy@ data requests (left out of a private app).
+    // privacy@ data requests (left out of a private app). The kit has no default support contact: set `support_email` (or `support_url`)
+    // before sending mail in production, where a kit mail without one is refused, as it is without the legal name and postal address.
     // 'hello_email' => 'hello@example.com',
     // 'support_email' => 'support@example.com',
     // 'privacy_email' => 'privacy@example.com',
@@ -35,10 +36,10 @@ return [
     // 'terms_url' => '/terms',
     // 'privacy_url' => '/privacy',
 
-    // The footer's credit line: "Built by Tey Labs Inc.". A client build overrides these. 'copyright' => false drops the "© {year}"
+    // The web footer's credit line: "Built by Tey Labs Inc.". The kit has no default credit_org, so it is set here. A client build overrides these. 'copyright' => false drops the "© {year}"
     // before the identity.
     // 'credit_verb' => 'Built',
-    // 'credit_org' => 'Tey Labs Inc.',
+    'credit_org' => 'Tey Labs Inc.',
     // 'copyright' => true,
     // 'credit_for' => null,
 
