@@ -100,6 +100,7 @@ test('clean framework schema and explicit synthetic package onboarding', functio
         '2026_12_03_000607_create_mcp_connection_workspaces_table',
         '2026_12_03_000608_add_all_workspaces_to_mcp_connections',
         '2026_12_03_000609_add_timestamps_to_mcp_connections',
+        '2026_12_25_000103_create_mail_suppressions_table',
         'create_concierge_tables',
         'create_concierge_tenant_invitations_table',
         'create_concierge_user_accounts_table',

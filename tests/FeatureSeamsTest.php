@@ -117,9 +117,9 @@ function featureSeamsAssertKeptOnUpgrade(array $legacy): void
         }
     }
     // Since kit 0.18 each adopted feature's migrations load from the package: the 32 baselines, the three 0.18 renames, 0.24's two signed-in device migrations,
-    // 0.39's flag and tag tables, 0.43's two renames (kit_meta to app_meta, and the tag tables), and 0.51's two renames (mcp_connections, workspace_entitlements) and workspace_secrets, and by 0.105 four more (the MCP connection workspaces table, all_workspaces and timestamps on mcp_connections, and domain_added_at), 0.167's shared_local on workspace_mail_identities and 0.171.2's reservation of it (shared_mail_locals), and 0.171.12's sign-off on workspace_mail_identities.
+    // 0.39's flag and tag tables, 0.43's two renames (kit_meta to app_meta, and the tag tables), and 0.51's two renames (mcp_connections, workspace_entitlements) and workspace_secrets, and by 0.105 four more (the MCP connection workspaces table, all_workspaces and timestamps on mcp_connections, and domain_added_at), 0.167's shared_local on workspace_mail_identities and 0.171.2's reservation of it (shared_mail_locals), 0.171.12's sign-off on workspace_mail_identities, and 0.190's mail_suppressions.
     $kit = array_map(fn (string $path): string => basename($path, '.php'), array_merge(...array_map(fn (string $feature): array => glob(base_path('vendor/tey/kit/database/migrations/'.$feature.'/*.php')), config('kit.features'))));
-    expect($kit)->toHaveCount(notesAdopted() ? 51 : 50);
+    expect($kit)->toHaveCount(notesAdopted() ? 52 : 51);
     expect(array_diff($kit, $ran))->toBe([]);
     expect(app(Kernel::class)->call('migrate', ['--force' => true]))->toBe(0);
     expect(DB::table('migrations')->orderBy('id')->pluck('migration')->all())->toBe($ran);
@@ -238,6 +238,8 @@ function featureSeamsReleased(bool $withNotes): array
     // kit 0.171.12: a workspace's sign-off and the mailing address at the foot of its mails.
     $schema['workspace_mail_identities']['columns'][] = ['sign_off', 'varchar', 0, null, 0];
     $schema['workspace_mail_identities']['columns'][] = ['mailing_address', 'varchar', 0, null, 0];
+    // kit 0.190: a stopped sender and address pair, global (no tenant column), unique per pair.
+    $schema['mail_suppressions'] = ['columns' => [['id', 'integer', 1, null, 1], ['sender', 'varchar', 1, null, 0], ['workspace', 'varchar', 1, "''", 0], ['address', 'varchar', 1, null, 0], ['created_at', 'datetime', 0, null, 0]], 'indexes' => [[1, 'c', ['sender', 'workspace', 'address']]], 'foreign_keys' => []];
     $schema['shared_mail_locals'] = ['columns' => [['local', 'varchar', 1, null, 1], ['created_at', 'datetime', 0, null, 0]], 'indexes' => [[1, 'pk', ['local']]], 'foreign_keys' => []];
     // Concierge 0.14: when an invitation's mail could not be sent. Concierge 0.20: descriptive names for four of its tables, foreign keys following.
     $schema['invitations']['columns'][] = ['send_failed_at', 'datetime', 0, null, 0];

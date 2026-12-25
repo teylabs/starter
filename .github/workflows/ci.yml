@@ -154,7 +154,7 @@ jobs:
         run: |
           echo 'APP_NAME=CI Product' >> "$GITHUB_ENV"
           php bin/ci-brand-config.php private=true
-      # docs/deploy.md: a deploy is these two lines; the role and permission syncs run when the migrations end.
+      # docs/deploy.md: a deploy is these two lines with kit:preflight between them (the rehearsal job runs it); the role and permission syncs run when the migrations end.
       - run: npm ci && npm run build
       - run: php artisan migrate --force --database=pgsql_admin && php artisan optimize
       - name: Assert what the deploy did (roles, grants, kit caches, /up)

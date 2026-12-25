@@ -157,20 +157,20 @@ test('mail is from the product replies to support and carries the brand', functi
     $inline = array_filter($email->getAttachments(), fn ($part) => $part->getDisposition() === 'inline' && $part->getMediaType() === 'image');
     expect(count($inline))->toBe(preg_match_all('/<img[^>]+src="cid:/', $html));
 
-    // The footer: "© {year} {identity}" (kit.brand.copyright, on by default); "{verb} by {legal name} · {address} · {contact}"; the manage link.
-    expect($html)->toMatch('/<p[^>]*>© '.date('Y').' Product name<\/p>/u');
-    expect($html)->toMatch('/<p[^>]*>Built by Acme Holdings · 5 Test Road, Testville · help@acme\.test<\/p>/');
-    $this->assertStringContainsString('>Manage notifications</a>', $html);
+    // The footer (tey/kit 0.190): the support address as its own link text and the manage link, then "{name}, by {legal name} · {address}" as plain text.
+    // The copyright line is the web footer's only: the mail has no product line above its footer.
+    expect($html)->toMatch('/<a[^>]*href="mailto:help@acme\.test"[^>]*>help@acme\.test<\/a>/')->toMatch('/<a[^>]*>Manage your account<\/a>/');
+    expect(brandMailText($html))->toContain('Product name, by Acme Holdings · 5 Test Road, Testville');
     $text = (string) $email->getTextBody();
-    $this->assertStringContainsString('Built by Acme Holdings · 5 Test Road, Testville · help@acme.test', $text);
-    $this->assertStringContainsString('© '.date('Y').' Product name', $text);
-
-    // With kit.brand.copyright off, neither footer carries the © or the year.
-    config(['kit.brand.copyright' => false]);
-    [$plainHtml, $plainText] = brandSentMail([]);
-    $this->assertStringNotContainsString('©', $plainHtml.$plainText);
-    expect($plainHtml)->toMatch('/<p[^>]*>Product name<\/p>/');
+    $this->assertStringContainsString('help@acme.test · Manage your account: ', $text);
+    $this->assertStringContainsString("\nProduct name, by Acme Holdings · 5 Test Road, Testville", $text);
+    $this->assertStringNotContainsString('©', $html.$text);
 });
+/** The HTML mail's text, its tags gone and its whitespace collapsed, so a footer line reads as it shows. */
+function brandMailText(string $html): string
+{
+    return (string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html)));
+}
 /** @return array{0: string, 1: string} the rendered HTML and text of a notification, with this brand */
 function brandSentMail(array $brand): array
 {
@@ -195,11 +195,11 @@ function brandSentMail(array $brand): array
 }
 test('a private app leaves the legal parts out of the mail and web footers', function () {
     [$html, $text] = brandSentMail(['legal_name' => 'Acme Holdings', 'postal_address' => '5 Test Road, Testville', 'support_email' => 'help@acme.test', 'private' => true]);
-    expect($html)->toMatch('/<p[^>]*>help@acme\.test<\/p>/');
+    expect($html)->toMatch('/<a[^>]*>help@acme\.test<\/a>/');
     $this->assertStringNotContainsString('Acme Holdings', $html.$text);
     $this->assertStringNotContainsString('5 Test Road', $html.$text);
-    $this->assertStringNotContainsString('·', $text);
-    expect(collect(explode("\n", $text))->first(fn (string $line) => str_contains($line, 'help@acme.test')))->toBe('help@acme.test');
+    // The credit line keeps only the product's name: no "by" with nothing after it, and no address.
+    expect(collect(explode("\n", trim($text)))->last())->toBe('Product name');
     $this->assertDoesNotMatchRegularExpression('/<p[^>]*>\s*<\/p>/', $html);
 
     // With no contact either the line is gone, not an empty paragraph or a dangling separator.
@@ -207,12 +207,12 @@ test('a private app leaves the legal parts out of the mail and web footers', fun
     $this->assertDoesNotMatchRegularExpression('/<p[^>]*>\s*(·|Built by)?\s*<\/p>/', $html);
     $this->assertStringNotContainsString('Built by', $html);
 
-    // The web footer has no Terms or Privacy; the credit stays.
-    expect(Brand::webFooter())->toBe(['identity' => '© '.date('Y').' Product name', 'credit' => 'Built by Tey Labs Inc.', 'links' => []]);
+    // The web footer has no Terms or Privacy. The kit's defaults name no operator (tey/kit 0.190), so there is no credit either.
+    expect(Brand::webFooter())->toBe(['identity' => '© '.date('Y').' Product name', 'credit' => '', 'links' => []]);
 
     // Any one part left empty is dropped cleanly even when not private.
     [$html] = brandSentMail(['private' => false, 'legal_name' => '', 'postal_address' => '5 Test Road, Testville', 'support_email' => 'help@acme.test']);
-    expect($html)->toMatch('/<p[^>]*>5 Test Road, Testville · help@acme\.test<\/p>/');
+    expect(brandMailText($html))->toContain('Product name · 5 Test Road, Testville')->not->toContain(', by');
     $this->assertStringNotContainsString('Built by  ', $html);
 
     // The placeholders: the legal parts are asked for unless the app is private.
@@ -250,12 +250,60 @@ test('the web footer is copyright identity credit and legal links', function () 
     $this->withCookie(config('session.cookie'), app('session')->getId());
     Auth::forgetGuards();
     $inertia = ['X-Inertia' => 'true', 'Accept' => 'text/html', 'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(Request::create('/')) ?? ''];
-    $this->get('/@alpha', $inertia)->assertOk()->assertJsonPath('props.shell.footer', ['identity' => '© '.date('Y').' Product name', 'credit' => 'Built by Tey Labs Inc.', 'links' => [['label' => 'Terms', 'url' => '/terms'], ['label' => 'Privacy', 'url' => '/privacy'], ['label' => 'Privacy requests', 'url' => 'mailto:privacy@example.com']]]);
+    $this->get('/@alpha', $inertia)->assertOk()->assertJsonPath('props.shell.footer', ['identity' => '© '.date('Y').' Product name', 'credit' => '', 'links' => [['label' => 'Terms', 'url' => '/terms'], ['label' => 'Privacy', 'url' => '/privacy'], ['label' => 'Privacy requests', 'url' => 'mailto:privacy@example.com']]]);
 
     // A client build overrides the credit line; the identity can differ from the product name.
     config(['kit.brand.credit_verb' => 'Made', 'kit.brand.credit_org' => 'A Studio', 'kit.brand.credit_for' => 'Client Co', 'kit.brand.identity' => 'Client Co Platform']);
     $this->get('/@alpha', $inertia)->assertJsonPath('props.shell.footer.identity', '© '.date('Y').' Client Co Platform')->assertJsonPath('props.shell.footer.credit', 'Made by A Studio, for Client Co');
     $this->assertDoesNotMatchRegularExpression('/<(p|span|a)[^>]*>[^<]*©/u', (string) file_get_contents(resource_path('js/components/Shell/ShellFooter.vue')));
+});
+test('the template names Tey Labs as its operator, and env overrides each part', function () {
+    $keys = ['BRAND_LEGAL_NAME', 'BRAND_POSTAL_ADDRESS', 'BRAND_SUPPORT_EMAIL', 'BRAND_SUPPORT_URL', 'APP_URL'];
+    $saved = array_map(fn (string $key): array|string|false => getenv($key), array_combine($keys, $keys));
+    $brandWith = function (array $env) use ($keys): array {
+        foreach ($keys as $key) {
+            $value = $env[$key] ?? null;
+            putenv($value === null ? $key : "{$key}={$value}");
+            if ($value === null) {
+                unset($_ENV[$key], $_SERVER[$key]);
+            } else {
+                $_ENV[$key] = $_SERVER[$key] = $value;
+            }
+        }
+
+        return require base_path('config/brand.php');
+    };
+
+    try {
+        // Unset or empty, each keeps its default; support@ follows the host APP_URL serves, less a leading www.
+        foreach ([[], array_fill_keys(['BRAND_LEGAL_NAME', 'BRAND_POSTAL_ADDRESS', 'BRAND_SUPPORT_EMAIL', 'BRAND_SUPPORT_URL'], '')] as $env) {
+            $brand = $brandWith($env + ['APP_URL' => 'https://WWW.Product.test:8443/app']);
+            expect($brand['legal_name'])->toBe('Tey Labs Inc.')
+                ->and($brand['postal_address'])->toBe('42 Carden St, Guelph, ON N1H 3A2, Canada')
+                ->and($brand['support_email'])->toBe('support@product.test')
+                ->and($brand['support_url'])->toBeNull();
+        }
+        expect($brandWith([])['support_email'])->toBe('support@localhost');
+        // A support page alone drops the default address, since the kit would show an address over the page.
+        $brand = $brandWith(['BRAND_SUPPORT_URL' => 'https://product.test/help', 'APP_URL' => 'https://product.test']);
+        expect([$brand['support_email'], $brand['support_url']])->toBe([null, 'https://product.test/help']);
+
+        $brand = $brandWith(['BRAND_LEGAL_NAME' => 'Fork Ltd', 'BRAND_POSTAL_ADDRESS' => '9 Fork Road', 'BRAND_SUPPORT_EMAIL' => 'help@fork.test', 'BRAND_SUPPORT_URL' => 'https://fork.test/help', 'APP_URL' => 'https://product.test']);
+        expect([$brand['legal_name'], $brand['postal_address'], $brand['support_email'], $brand['support_url']])->toBe(['Fork Ltd', '9 Fork Road', 'help@fork.test', 'https://fork.test/help']);
+    } finally {
+        foreach ($saved as $key => $value) {
+            putenv($value === false ? $key : "{$key}={$value}");
+            if ($value === false) {
+                unset($_ENV[$key], $_SERVER[$key]);
+            } else {
+                $_ENV[$key] = $_SERVER[$key] = $value;
+            }
+        }
+    }
+
+    // The kit refuses a mail whose credit lacks the legal name; the template's credit names Tey Labs. KIT_BRAND_* is never read.
+    expect($brand['credit_org'])->toContain('Tey Labs Inc.');
+    expect((string) file_get_contents(base_path('config/brand.php')))->not->toContain("env('KIT_BRAND_");
 });
 test('the default accent is neutral and a configured accent overrides it', function () {
     // The default has no hue (zinc), is listed as a placeholder, and leaves the theme's own scale alone.
