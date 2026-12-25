@@ -74,6 +74,23 @@ test('telescope stores no redirect secrets, session values, oauth tokens or nest
     expect($keys->content['uri'])->toContain('v=2');
     expect($keys->content['headers']['accept'])->toBe('application/json');
 
+    // Two-factor secrets: /me/security's no-store answer and Fortify's secret routes keep no body, and the keys are masked on any other answer.
+    $security = $entry(EntryType::REQUEST, ['uri' => '/me/security', 'response_headers' => ['cache-control' => 'no-store, private'], 'response' => ['two_factor' => ['state' => 'pending', 'qr_svg' => '<svg>qrs3cret</svg>']]]);
+    $fortify = [
+        $entry(EntryType::REQUEST, ['uri' => '/user/two-factor-qr-code', 'response' => ['svg' => '<svg>fqr</svg>', 'url' => 'otpauth://totp/A?issuer=Kit']]),
+        $entry(EntryType::REQUEST, ['uri' => '/user/two-factor-secret-key', 'response' => ['secretKey' => 'SKEY2FA']]),
+        $entry(EntryType::REQUEST, ['uri' => '/user/two-factor-recovery-codes', 'response' => ['rc0de-1', 'rc0de-2']]),
+    ];
+    $props = $entry(EntryType::REQUEST, ['uri' => '/me/other', 'response' => ['two_factor' => ['codes_left' => 8, 'secret_key' => 'pr0pkey', 'qr_svg' => 'pr0psvg', 'recovery_codes' => ['pr0prc']]]]);
+    $stored = json_encode([$security->content, $props->content, ...array_map(fn (IncomingEntry $e): array => $e->content, $fortify)]);
+    foreach (['qrs3cret', 'fqr', 'issuer=Kit', 'SKEY2FA', 'rc0de', 'pr0pkey', 'pr0psvg', 'pr0prc'] as $secret) {
+        expect($stored)->not->toContain($secret);
+    }
+    expect($props->content['response']['two_factor']['codes_left'])->toBe(8);
+    // A cacheable answer on a path that only starts like a secret route keeps its body.
+    $plain = $entry(EntryType::REQUEST, ['uri' => '/user/two-factor-authentication-help', 'response_headers' => ['cache-control' => 'max-age=0, private'], 'response' => ['name' => 'Ada']]);
+    expect($plain->content['response'])->toBe(['name' => 'Ada']);
+
     $query = fn (string $sql): IncomingEntry => tap(IncomingEntry::make(['sql' => $sql, 'slow' => true]), fn (IncomingEntry $e) => $e->type(EntryType::QUERY));
     expect(TelescopeServiceProvider::keeps($query('update "sessions" set "payload" = \'abc\''), true))->toBeFalse();
     expect(TelescopeServiceProvider::keeps($query('update "users" set "remember_token" = \'r3m\''), true))->toBeFalse();

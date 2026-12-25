@@ -28,15 +28,24 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
         '_token', 'password', 'password_confirmation', 'current_password', 'token', 'access_token', 'refresh_token', 'id_token',
         'client_secret', 'secret', 'code', 'recovery_code', 'state', 'signature', 'api_key', 'two_factor_secret',
         'apikey', 'api-key', 'x-api-key', 'x-amz-signature', 'x-amz-credential', 'x-amz-security-token', 'remember_token',
+        'secret_key', 'secretkey', 'qr_svg', 'recovery_codes',
     ];
+
+    /** Fortify's answers that are the two-factor secret itself: its key, its QR code (an SVG that decodes to it) and the recovery codes, a bare list. */
+    private const string SECRET_ROUTES = '#^/user/two-factor-(?:secret-key|qr-code|recovery-codes)(?:[/?]|$)#';
 
     /**
      * Telescope hides request parameters only at the exact top-level paths it is given, so this redacts the whole entry before it
      * is stored: secret keys at any depth, the same keys in any URL query (a redirect's OAuth state, a signed link), and every
-     * session value, which keeps the session's keys only.
+     * session value, which keeps the session's keys only. A request keeps no response body when the answer is one of Fortify's two-factor secrets or was sent
+     * with Cache-Control: no-store, as /me/security is (kit 0.189.1) while it carries the QR code, the key or the recovery codes.
      */
     public static function redact(IncomingEntry $entry): IncomingEntry
     {
+        if ($entry->type === EntryType::REQUEST && (preg_match(self::SECRET_ROUTES, (string) ($entry->content['uri'] ?? '')) === 1
+            || str_contains(strtolower((string) ($entry->content['response_headers']['cache-control'] ?? '')), 'no-store'))) {
+            $entry->content['response'] = 'Purged By Telescope';
+        }
         if (is_array($entry->content['session'] ?? null)) {
             $entry->content['session'] = array_map(fn (): string => '********', $entry->content['session']);
         }
