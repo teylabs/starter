@@ -42,15 +42,22 @@ test('the landing page lists the registered sections in order', function () {
         ->assertJsonPath('props.groups.0.label', 'Account')->assertJsonPath('props.groups.0.sections.0.url', '/settings/billing')->assertJsonPath('props.groups.0.sections.0.icon', 'credit-card')
         ->assertJsonPath('props.groups.1.label', 'Workspace')->assertJsonPath('props.groups.1.sections.4.label', 'Owner only');
 
-    // A section registered without an icon carries the generic one.
+    // A section registered without an icon gets one no other section on the landing draws, and never the generic gear (kit 0.187).
     app(Registry::class)->settingsSection('workspace', 'plain', 'Plain', 'No icon given.', null, 'Workspace', 40);
-    $this->get('/@alpha/settings', settingsLandingInertia())->assertJsonPath('props.groups.1.sections.5.icon', 'settings');
+    $plainIconIsItsOwn = function (array $groups): void {
+        $sections = collect($groups)->flatMap(fn (array $group): array => $group['sections']);
+        $plain = $sections->firstWhere('key', 'plain')['icon'];
+        expect($plain)->toBeString()->not->toBe('settings')->and($sections->where('key', '!=', 'plain')->pluck('icon'))->not->toContain($plain);
+    };
+    $plainIconIsItsOwn($this->get('/@alpha/settings', settingsLandingInertia())->assertJsonPath('props.groups.1.sections.5.key', 'plain')->json('props.groups'));
 
     // The registered sections are listed by what the user may open: a viewer cannot write settings.
     $this->postJson('/logout')->assertNoContent();
     settingsLandingSignIn(3);
-    $this->get('/@alpha/settings', settingsLandingInertia())->assertOk()
-        ->assertJsonPath('props.groups.1.sections', [$general, $email, $agents, ['key' => 'plain', 'label' => 'Plain', 'description' => 'No icon given.', 'icon' => 'settings', 'keywords' => [], 'badge' => null, 'url' => '/settings/plain']])->assertJsonCount(2, 'props.groups');
+    $viewer = $this->get('/@alpha/settings', settingsLandingInertia())->assertOk()->assertJsonCount(2, 'props.groups')
+        ->assertJsonPath('props.groups.1.sections.*.key', ['general', 'email', 'connections', 'plain'])
+        ->assertJsonPath('props.groups.1.sections.0', $general)->assertJsonPath('props.groups.1.sections.1', $email)->assertJsonPath('props.groups.1.sections.2', $agents);
+    $plainIconIsItsOwn($viewer->json('props.groups'));
 });
 test('each section has its own page in both url forms', function () {
     require dirname(__DIR__).'/database/fixture.php';

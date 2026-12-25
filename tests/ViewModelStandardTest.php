@@ -228,7 +228,7 @@ test('http freshness each visit carries its own navigation heading title and tra
     $visit = fn (string $path): array => $this->get($path, viewModelStandardInertia())->assertOk()->json('props.layout');
     $settings = $visit('/@alpha/settings/general');
     expect(collect($settings['navigation'][0]['items'])->firstWhere('current', true)['label'])->toBe('General');
-    expect($settings['title'])->toBe('Workspace settings');
+    expect($settings['title'])->toBe('General');
     expect($settings['documentTitle'])->toBe('General · Settings · Product name');
     expect(array_column($settings['breadcrumbs'], 'label'))->toBe(['Product name', 'Settings', 'General']);
 

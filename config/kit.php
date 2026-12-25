@@ -27,6 +27,14 @@ return [
         'ui' => function_exists('env') && filter_var(env('KIT_MCP_UI', true), FILTER_VALIDATE_BOOL),
     ],
 
+    // Workspaces add their own sending domains on Email sending, so the kit re-checks them daily (KIT_MAIL_RECHECK: hourly, daily, or empty for off), at
+    // midnight with the daily prunes in routes/console.php, so the app still sleeps. Saving a domain and Check now still check at once. This block starts
+    // from the kit's whole `mail_identity` block (mergeConfigFrom is one level deep), keeping its shared-domain keys.
+    'mail_identity' => [
+        ...(function_exists('env') ? (require dirname(__DIR__).'/vendor/tey/kit/config/kit.php')['mail_identity'] : []),
+        'recheck' => function_exists('env') ? (env('KIT_MAIL_RECHECK', 'daily') ?: null) : 'daily',
+    ],
+
     // Row-level security is on by default on PostgreSQL (tey/kit docs/rls.md): every table with a workspace_id is protected unless listed here with its
     // reason. The kit's own list first (Concierge's membership tables and the permission tables), then: audit_events keeps rows with no workspace, user_state
     // uses workspace 0, workspace_mail_identities is read by invitation mail before a workspace is entered, connections is read at OAuth consent, and

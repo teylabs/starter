@@ -2,7 +2,7 @@
 import { Form } from '@inertiajs/vue3';
 import { ArrowUpRight } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import { Alert, Badge, Button, checkedAtLabel, CopyButton, DescriptionList, Field, FormCard, fromLine, fromPreview, fullRecordName, Input, List, ListRow, LockedForm, Page, RadioCardGroup, recordKind, SettingsSection, Textarea, useClock, useTimezone } from '@kit/ui';
+import { Alert, Badge, Button, checkedAtLabel, Collapsible, CopyButton, DescriptionList, Field, FormCard, fromLine, fromPreview, fullRecordName, Input, List, ListRow, LockedForm, Page, RadioCardGroup, recordKind, SettingsSection, Textarea, useClock, useTimezone } from '@kit/ui';
 
 // Email sending: who this workspace's mail is from, which address it goes from, where replies go, and how it ends: an optional sign-off that closes
 // each mail and an optional mailing address given with the workspace's name at its foot (empty, mail has neither). The Preview under the form shows a
@@ -58,6 +58,8 @@ const legalPreview = computed(() => {
     const lines = addressInput.value.split('\n').map((line) => line.trim()).filter((line) => line !== '');
     return lines.length ? [props.identity.sender_name_default, ...lines].join(', ') : '';
 });
+// The background re-check runs only when the app turns it on (kit.mail_identity.recheck); off, only Check now reads the domain again.
+const recheckLine = computed(() => ({ hourly: 'We check again every hour for three days, then daily.', daily: 'We check again daily.', none: 'Check now once you have added them.' })[props.identity.recheck ?? 'none']);
 const lastChecked = computed(() => (props.identity.checked_at ? checkedAtLabel(props.identity.checked_at, timezone.value, undefined, undefined, clock.value) : null));
 </script>
 <template>
@@ -97,9 +99,8 @@ const lastChecked = computed(() => (props.identity.checked_at ? checkedAtLabel(p
                                 label="Platform address"
                                 :options="[{ value: 'platform', label: 'Platform address', description: `${identity.platform_address}. Works right away, with no DNS records.` }]"
                             />
-                            <details class="text-sm" :open="advancedOpen" data-from-advanced @toggle="advancedOpen = ($event.target as HTMLDetailsElement).open">
-                                <summary class="text-muted-foreground cursor-pointer">Advanced</summary>
-                                <div class="grid gap-3 pt-3">
+                            <Collapsible v-model:open="advancedOpen" title="Advanced" data-from-advanced>
+                                <div class="grid gap-3 pt-1">
                                     <RadioCardGroup
                                         id="from-mode-subdomain"
                                         v-model="fromMode"
@@ -117,7 +118,7 @@ const lastChecked = computed(() => (props.identity.checked_at ? checkedAtLabel(p
                                         </Field>
                                     </div>
                                 </div>
-                            </details>
+                            </Collapsible>
                         </div>
                     </Field>
                     <Field id="reply-to-mode" name="reply_to_mode" label="Replies go to">
@@ -194,7 +195,7 @@ const lastChecked = computed(() => (props.identity.checked_at ? checkedAtLabel(p
                     </span>
                 </ListRow>
             </List>
-            <p v-if="records.length && identity.domain_status !== 'verified'" class="text-muted-foreground text-xs">DNS can take a few hours to update after you add the records. We check again every 10 minutes for three days, then daily.</p>
+            <p v-if="records.length && identity.domain_status !== 'verified'" class="text-muted-foreground text-xs" data-dns-wait>DNS can take a few hours to update after you add the records. {{ recheckLine }}</p>
             <Form v-if="check && identity.domain_status !== 'verified'" :action="check.url" method="post" :options="{ preserveScroll: true }" class="grid justify-items-start gap-3" #default="{ errors, processing }">
                 <Alert v-if="errors.domain" variant="danger" live="alert" data-domain-check-error>{{ errors.domain }}</Alert>
                 <Button type="submit" variant="secondary" :disabled="processing">{{ processing ? 'Checking…' : check.label }}</Button>

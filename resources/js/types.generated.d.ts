@@ -877,6 +877,9 @@ export type DeleteAccountViewModel = {
 readonly title: string,
 readonly layout: Tey.Kit.Features.Core.Data.PageLayout,
 readonly owned: string[],
+readonly deletes: string[],
+readonly deletes_workspaces: boolean,
+readonly unavailable: string | null,
 readonly submit: Tey.Kit.Features.Core.Data.Action,
 readonly confirms_password: boolean,
 };
@@ -1189,6 +1192,7 @@ version: number,
 guide: { zone: string; host: { key: string; label: string; help_url: string | null; steps: string[] }; records: { type: string; host: string; value: string; priority: number | null; ttl: string | null; status: 'pending' | 'verified' | 'failed'; optional: boolean }[] } | null,
 sign_off: string | null,
 mailing_address: string | null,
+recheck: 'hourly' | 'daily' | null,
 };
 export type PlatformMailView = {
 mailing_address: string | null,

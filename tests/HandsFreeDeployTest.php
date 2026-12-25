@@ -127,9 +127,18 @@ test('up is healthy and fails for a missing key or debug in production', functio
     Cache::flush();
     $this->get('/up')->assertOk();
 
-    // The sessions table is required when sessions are in the database.
+    // The sessions table is required when sessions are in the database. /up runs no query (kit 0.188), so a missing table is kit:preflight's to report,
+    // and /up's only once the app sets kit.health.deep.
     config(['session.driver' => 'database']);
     Schema::dropIfExists('sessions');
+    Cache::flush();
+    $queries = 0;
+    DB::listen(function () use (&$queries): void {
+        $queries++;
+    });
+    $this->get('/up')->assertOk();
+    expect($queries)->toBe(0)->and(implode(' ', app('kit.database-problems')()))->toContain('sessions');
+    config(['kit.health.deep' => true]);
     Cache::flush();
     $this->get('/up')->assertStatus(500);
 });
