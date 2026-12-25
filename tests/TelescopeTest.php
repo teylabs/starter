@@ -95,10 +95,17 @@ test('stored SQL keeps no bound value, credential queries are dropped, and off l
             ->and($query->content['bindings'])->toBe(['********', 7])
             ->and(TelescopeServiceProvider::keeps($query))->toBeTrue();
         // A query naming a credential column or table is never kept, the underscore-joined names included.
-        foreach (['update "oauth_access_tokens" set "revoked" = true where "id" = 9', 'select * from "keys" where "token_hash" = \'x\'', 'select "client_secret" from "clients"', 'select "secret" from "workspace_secrets" where "id" = 1'] as $sql) {
+        foreach (['update "oauth_access_tokens" set "revoked" = true where "id" = 9', 'select * from "keys" where "token_hash" = \'x\'', 'select "client_secret" from "clients"', 'select "secret" from "workspace_secrets" where "id" = 1', 'select "api_key" from "integrations" where "id" = 1', 'select "apikey" from "hooks"', 'select "private_key" from "signers"', 'update "integrations" set "credentials" = 3', 'select "signature" from "uploads"', 'update "users" set "email_otp" = 482913 where "id" = 2', 'select "otp" from "codes"'] as $sql) {
             expect(TelescopeServiceProvider::keeps($redact(EntryType::QUERY, ['sql' => $sql, 'slow' => true])))->toBeFalse($sql);
         }
         expect(TelescopeServiceProvider::keeps($redact(EntryType::QUERY, ['sql' => 'select * from "workspaces" where "id" = 1', 'slow' => true])))->toBeTrue();
+        // `otp` inside a longer word is not a credential.
+        expect(TelescopeServiceProvider::keeps($redact(EntryType::QUERY, ['sql' => 'select "footprint", "otpauth_hint" from "workspaces"', 'slow' => true])))->toBeTrue();
+        // An anonymous notifiable's routes go from its name and its tag, in every environment; a model notifiable and other tags stay.
+        $anonymous = TelescopeServiceProvider::redact(tap(IncomingEntry::make(['notification' => 'App\\Notifications\\Setup', 'notifiable' => 'Anonymous:ops@example.test,https://hooks.example.test/T0K']), fn (IncomingEntry $e) => $e->type(EntryType::NOTIFICATION)->tags(['Anonymous:ops@example.test,https://hooks.example.test/T0K', 'App\\Models\\User:7'])));
+        expect(json_encode([$anonymous->content, $anonymous->tags]))->not->toContain('ops@example.test')->not->toContain('T0K');
+        expect($anonymous->content['notifiable'])->toBe('Anonymous:********')->and($anonymous->tags)->toBe(['Anonymous:********', 'App\\Models\\User:7']);
+        expect($redact(EntryType::NOTIFICATION, ['notifiable' => 'App\\Models\\User:7'])->content['notifiable'])->toBe('App\\Models\\User:7');
         // A failed query's exception, which every environment keeps, names its placeholders, not its bound values.
         try {
             DB::select('select * from "no_such_table" where "token" = ?', ['b0undvalue']);

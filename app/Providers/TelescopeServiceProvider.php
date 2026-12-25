@@ -62,6 +62,12 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
     public static function redact(IncomingEntry $entry): IncomingEntry
     {
         $content = $entry->content;
+        // An anonymous notifiable is tagged and named by its routes (an email address, a webhook URL): only that it was anonymous stays.
+        $anonymous = fn (mixed $value): mixed => is_string($value) && str_starts_with($value, 'Anonymous:') ? 'Anonymous:'.self::MASK : $value;
+        $entry->tags = array_values(array_unique(array_map($anonymous, $entry->tags)));
+        if (isset($content['notifiable'])) {
+            $content['notifiable'] = $anonymous($content['notifiable']);
+        }
         if (is_array($content['session'] ?? null)) {
             $content['session'] = array_map(fn (): string => self::MASK, $content['session']);
         }
@@ -142,9 +148,9 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
         if ($entry->type === EntryType::QUERY && preg_match('/\b(?:from|into|update)\s+"?(?:cache|cache_locks|sessions|telescope_\w+)"?(?=[\s(;]|$)/i', $sql) === 1) {
             return false;
         }
-        // A query naming a credential column or table (access_token, token_hash, client_secret, two_factor_recovery_codes) is never kept, even masked:
-        // an unquoted value, or one the literal mask misses, would be stored with it.
-        if ($entry->type === EntryType::QUERY && preg_match('/\b\w*(?:password|token|secret|recovery_code)\w*\b/i', $sql) === 1) {
+        // A query naming a credential column or table (access_token, token_hash, client_secret, api_key, private_key, credentials, signature, email_otp)
+        // is never kept, even masked: an unquoted value, or one the literal mask misses, would be stored with it. `otp` counts only as a whole part of a name.
+        if ($entry->type === EntryType::QUERY && preg_match('/\b\w*(?:password|token|secret|recovery_code|api_?key|private_?key|credential|signature)\w*\b|\b(?:\w*_)?otp(?:_\w*)?\b/i', $sql) === 1) {
             return false;
         }
 
