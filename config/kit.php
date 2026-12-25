@@ -35,6 +35,14 @@ return [
         'recheck' => function_exists('env') ? (env('KIT_MAIL_RECHECK', 'daily') ?: null) : 'daily',
     ],
 
+    // An account deletion is refused while the person is a workspace's only member: they make someone else its owner in People, or delete the workspace,
+    // first (KIT_SOLE_OWNER, the kit's default since 0.189; `delete` would delete the workspace with the account). This block starts from the kit's whole
+    // `lifecycle` block (mergeConfigFrom is one level deep), keeping its deletion switches, password confirmation and the rest.
+    'lifecycle' => [
+        ...(function_exists('env') ? (require dirname(__DIR__).'/vendor/tey/kit/config/kit.php')['lifecycle'] : []),
+        'sole_owner' => function_exists('env') ? env('KIT_SOLE_OWNER', 'refuse') : 'refuse',
+    ],
+
     // Row-level security is on by default on PostgreSQL (tey/kit docs/rls.md): every table with a workspace_id is protected unless listed here with its
     // reason. The kit's own list first (Concierge's membership tables and the permission tables), then: audit_events keeps rows with no workspace, user_state
     // uses workspace 0, workspace_mail_identities is read by invitation mail before a workspace is entered, connections is read at OAuth consent, and
