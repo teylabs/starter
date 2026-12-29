@@ -155,10 +155,12 @@ test('two factor is turned on with a code and a password and used to sign in', f
     expect($pending['secret_key'])->toBe(decrypt(User::findOrFail(1)->two_factor_secret));
     expect($pending['recovery_codes'])->toBe([]);
 
-    // It is not on until a right code is given.
-    $this->putJson('/me/security/two-factor', ['code' => '000000'])->assertUnprocessable()->assertJsonValidationErrors('code');
+    // It is not on until a right code and the password are given.
+    $this->putJson('/me/security/two-factor', ['code' => accountCodeFor(User::findOrFail(1)), 'password' => 'wrong'])->assertUnprocessable()->assertJsonValidationErrors('password');
     expect(User::findOrFail(1)->two_factor_confirmed_at)->toBeNull();
-    $codes = $this->putJson('/me/security/two-factor', ['code' => accountCodeFor(User::findOrFail(1))])->assertOk()->assertJsonPath('state', 'on')->json('recovery_codes');
+    $this->putJson('/me/security/two-factor', ['code' => '000000', 'password' => $this->password])->assertUnprocessable()->assertJsonValidationErrors('code');
+    expect(User::findOrFail(1)->two_factor_confirmed_at)->toBeNull();
+    $codes = $this->putJson('/me/security/two-factor', ['code' => accountCodeFor(User::findOrFail(1)), 'password' => $this->password])->assertOk()->assertJsonPath('state', 'on')->json('recovery_codes');
     expect($codes)->toHaveCount(8);
     expect(User::findOrFail(1)->two_factor_confirmed_at)->not->toBeNull();
     $on = $this->get('/me/security', accountInertia())->json('props.two_factor');

@@ -1195,6 +1195,12 @@ sign_off: string | null,
 mailing_address: string | null,
 recheck: 'hourly' | 'daily' | null,
 };
+export type MailStopView = {
+sender: string,
+workspace: string | null,
+stopped_at: string | null,
+send_again: Tey.Kit.Features.Core.Data.Action,
+};
 export type PlatformMailView = {
 mailing_address: string | null,
 credit_text: string | null,
@@ -1252,6 +1258,9 @@ readonly title: string,
 readonly layout: Tey.Kit.Features.Core.Data.PageLayout,
 readonly mail: Tey.Kit.Features.Settings.Data.PlatformMailView,
 readonly save: Tey.Kit.Features.Core.Data.Action,
+readonly lookup: string,
+readonly lookupUrl: string,
+readonly stops: Tey.Kit.Features.Settings.Data.MailStopView[],
 };
 export type EditSettingsViewModel = {
 readonly title: string,

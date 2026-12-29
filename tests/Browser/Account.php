@@ -53,10 +53,10 @@ it('sets two-factor authentication up with a code and shows the devices section'
         $page->type('#two-factor-password', 'account-test-pass-1')->click('Turn on')->assertPresent('[data-two-factor-qr] svg')->assertPresent('[data-two-factor-key]');
         $key = (string) $page->script('() => document.querySelector("[data-two-factor-key]").textContent.trim()');
         expect($key)->not->toBe('');
-        // A wrong code does not turn it on.
-        $page->type('#two-factor-code', '000000')->click('Confirm and turn on')->assertSee('invalid');
+        // A wrong code does not turn it on (the password is asked for with it).
+        $page->type('#two-factor-confirm-password', 'account-test-pass-1')->type('#two-factor-code', '000000')->click('Confirm and turn on')->assertSee('invalid');
         // The right one does, and the recovery codes are shown, once.
-        $page->type('#two-factor-code', app(Google2FA::class)->getCurrentOtp($key))->click('Confirm and turn on');
+        $page->type('#two-factor-confirm-password', 'account-test-pass-1')->type('#two-factor-code', app(Google2FA::class)->getCurrentOtp($key))->click('Confirm and turn on');
         $page->assertSee('Two-factor authentication is on')->assertCount('[data-recovery-codes] li', 8)->assertNoJavaScriptErrors();
         settled($page)->screenshot(filename: 'account-two-factor');
         $page->navigate('/me/security')->assertMissing('[data-recovery-codes]')->assertSee('8 recovery codes left');
